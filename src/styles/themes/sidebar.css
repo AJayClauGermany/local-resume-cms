@@ -59,6 +59,7 @@
     display: none;
   }
   .entry-meta {
+    display: block;
     text-align: left;
     white-space: normal;
   }

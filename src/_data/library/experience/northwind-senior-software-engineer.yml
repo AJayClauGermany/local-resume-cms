@@ -1,0 +1,24 @@
+role: Senior Software Engineer
+organization: Northwind Logistics
+location: Remote
+start: 2022-04
+highlights:
+  - text: >-
+      Led the rebuild of the customer dashboard in TypeScript, cutting load time
+      from **4.2s to 1.1s**.
+    tags:
+      - frontend
+  - text: Designed the design-system package now used by 6 product teams.
+    tags:
+      - frontend
+  - text: >-
+      Split the tracking monolith into event-driven services handling **12M
+      events a day**.
+    tags:
+      - backend
+  - text: >-
+      Introduced contract tests between services, reducing release rollbacks by
+      70%.
+    tags:
+      - backend
+  - text: 'Mentored four engineers, two of them promoted within a year.'

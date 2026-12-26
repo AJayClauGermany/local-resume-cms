@@ -1,0 +1,21 @@
+company: Adventure Works
+role: Frontend Engineer
+resume: frontend-engineer
+timeline:
+  - event: applied
+    date: 2026-12-01
+  - event: reply
+    date: 2026-12-04
+    note: 'Dana, from talent, asked for my availability.'
+  - event: interview
+    date: 2026-12-10
+    note: 45 minutes with the design-system team. They asked about versioning.
+posting: 'https://jobs.example.com/adventure-works/frontend-engineer'
+location: Remote
+found_at: Referral
+contacts:
+  - name: Dana Whitfield
+    role: Talent partner
+    email: dana@example.com
+notes: Ask about the **on-call** rotation.
+sent: 2026-12-01-adventure-works-frontend-engineer

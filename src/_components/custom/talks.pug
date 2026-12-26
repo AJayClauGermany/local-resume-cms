@@ -1,0 +1,30 @@
+---
+# Example of a custom block in Pug, with its own library: this file is all you
+# need to get a "Talks" section in the CMS and a "Talks" block in the resumes.
+block:
+  label: Talks
+  library:
+    name: talks
+    label: Talks
+    icon: microphone
+    filename: "{event}-{title}"
+    fields:
+      - "title: text!"
+      - "event: text!"
+      - name: date
+        type: text
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - "url: url"
+  fields:
+    - name: title
+      type: text
+      value: Talks
+---
+include /mixins.pug
++section(title)
+  each item in items
+    p(text="sm" flex="~ gap-4" justify="between")
+      span
+        strong(font="medium")= item.title
+        span(text="gray-600")= `, ${item.event}`
+      span(text="gray-500")= filters.day(item.date)

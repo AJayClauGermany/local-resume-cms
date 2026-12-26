@@ -1,0 +1,16 @@
+//- Default theme: Pug + UnoCSS (Attributify).
+//- A theme is a Lume layout. It receives `blocks`, an array of { type, html, data },
+//- and must have an element with the class "sheet". Toolbar and paper size are automatic.
+doctype html
+html(lang=lang)
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title= documentTitle
+    link(rel="stylesheet" href="/styles/base.css")
+    link(rel="stylesheet" href="/styles/uno.css")
+    link(rel="stylesheet" href="/styles/blocks.css")
+  body
+    main.sheet(text="gray-800")
+      each item in blocks
+        != item.html

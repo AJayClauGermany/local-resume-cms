@@ -1,0 +1,9 @@
+name: Tidepool
+url: 'https://tidepool.example.com'
+date: 2024-05
+description: Open source component library for accessible data tables.
+stack:
+  - TypeScript
+  - Web Components
+tags:
+  - frontend

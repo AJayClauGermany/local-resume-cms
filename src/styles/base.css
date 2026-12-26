@@ -1,0 +1,59 @@
+/* Small reset. The utilities of UnoCSS are in uno.css */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border: 0 solid;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+pre {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+table {
+  border-collapse: collapse;
+}
+body {
+  font-family: Inter, "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  line-height: 1.5;
+}
+
+/* Content written in Markdown */
+.prose {
+  & > * + * {
+    margin-top: 0.5rem;
+  }
+  ul {
+    list-style: disc;
+    padding-left: 1rem;
+  }
+  ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  a {
+    color: var(--accent, #1d4ed8);
+  }
+}

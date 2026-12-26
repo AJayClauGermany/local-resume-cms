@@ -1,0 +1,10 @@
+name: Frontend
+skills:
+  - Web Components
+  - React
+  - CSS
+  - Accessibility
+  - Playwright
+tags:
+  - frontend
+order: 2

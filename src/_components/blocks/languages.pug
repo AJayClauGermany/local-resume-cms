@@ -1,0 +1,19 @@
+---
+block:
+  label: Languages
+  fields:
+    - name: title
+      type: text
+      value: Languages
+    - name: languages
+      type: object-list
+      fields: ["name: text", "level: text"]
+---
+include /mixins.pug
++section(title)
+  ul(flex="~ wrap" gap="x-6 y-1" text="sm")
+    each language in languages || []
+      li
+        span(font="medium")= language.name
+        if language.level
+          span(text="gray-600")= ` (${language.level})`

@@ -1,0 +1,30 @@
+---
+block:
+  label: Education
+  library:
+    name: education
+    label: Education
+    icon: graduation-cap
+    filename: "{institution}-{degree}"
+    fields:
+      - "degree: text!"
+      - "institution: text!"
+      - "location: text"
+      - name: start
+        type: text
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - name: end
+        type: text
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - "details: textarea"
+  fields:
+    - name: title
+      type: text
+      value: Education
+---
+include /mixins.pug
++section(title)
+  each item in items
+    +entry(item.degree, item.institution, filters.range(item))
+      if item.details
+        p(text="sm gray-600")= item.details

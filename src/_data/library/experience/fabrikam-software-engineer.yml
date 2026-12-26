@@ -1,0 +1,19 @@
+role: Software Engineer
+organization: Fabrikam Health
+location: 'Seattle, WA'
+start: 2018-09
+end: 2022-03
+highlights:
+  - text: >-
+      Built the appointment booking flow used by 300+ clinics, meeting WCAG 2.1
+      AA.
+    tags:
+      - frontend
+  - text: >-
+      Migrated 80 cron jobs to a queue with retries and alerts, ending weekly
+      manual fixes.
+    tags:
+      - backend
+  - text: >-
+      On-call lead for a team of 7; brought median recovery time under 15
+      minutes.

@@ -1,0 +1,35 @@
+//- Shared by the predefined blocks. Use it in yours with: include /mixins.pug
+
+//- A titled part of the resume
+mixin section(title)
+  section(mt="5")
+    if title
+      h2(
+        text="sm accent"
+        font="semibold"
+        uppercase
+        tracking="wider"
+        border="b gray-200"
+        pb="1"
+        mb="2"
+        break="after-avoid"
+      )= title
+    block
+
+//- An entry with its dates at the right
+mixin entry(title, subtitle, aside)
+  article(mb="3" class="last:mb-0")
+    div(flex="~ gap-4" justify="between" items="baseline" break="inside-avoid after-avoid")
+      h3(text="base" font="semibold")
+        = title
+        if subtitle
+          span(font="normal" text="gray-600")= ` · ${subtitle}`
+      if aside
+        span(text="sm gray-500" whitespace="nowrap" tabular-nums)= aside
+    block
+
+mixin highlights(items)
+  if items && items.length
+    ul(list="disc" pl="4" mt="1" text="sm gray-700" class="marker:text-gray-400")
+      each item in items
+        li(mb="0.5" break="inside-avoid")!= filters.md(item.text || "", true)

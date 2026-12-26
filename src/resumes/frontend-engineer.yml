@@ -1,0 +1,23 @@
+title: Frontend Engineer
+focus:
+  - frontend
+blocks:
+  - type: headline
+    headline: Senior Frontend Engineer
+  - type: summary
+    text: >-
+      Frontend engineer with 9 years of experience building fast, accessible
+      interfaces for logistics and healthcare. I like design systems, small
+      bundles and teams that ship every day.
+  - type: experience
+    title: Experience
+  - type: projects
+    title: Projects
+  - type: skills
+    title: Skills
+  - type: talks
+    title: Talks
+  - type: education
+    title: Education
+theme: classic
+paper: A4

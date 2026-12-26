@@ -1,0 +1,51 @@
+---
+layout: base.pug
+---
+include /status.pug
+main(max-w="2xl" mx="auto" p="6")
+  p(text="sm gray-500"): a(href="/" class="hover:underline") ← Dashboard
+  header(flex="~ wrap gap-4" items="start" justify="between" mt="4")
+    div
+      h1(text="2xl" font="semibold" leading="tight")= role
+      p(text="gray-600")= [company, location, salary].filter(Boolean).join(" · ")
+    a(href=`/admin/collection/applications/${basename}.yml/edit` target="_top" class="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700") Add event or edit
+  p(mt="3")
+    +status(tracking)
+
+  ul(mt="4" text="sm" flex="~ wrap" gap="x-6 y-1")
+    if sent
+      li: a(href=`/sent/${sent}/` text="blue-700" underline target="_top") Resume they received
+    if resume
+      li: a(href=`/resumes/${resume}/` text="blue-700" underline target="_top") Current version of that resume
+    if posting
+      li: a(href=posting text="blue-700" underline target="_blank" rel="noreferrer") Job posting
+    if found_at
+      li(text="gray-600")= `Found at: ${found_at}`
+
+  h2(mt="8" mb="3" font="semibold") Timeline
+  if tracking.timeline.length
+    ol(border="l gray-200" ml="1")
+      each item in tracking.timeline
+        li(pl="4" pb="4" relative)
+          span(class="absolute -left-1 top-2 h-2 w-2 rounded-full bg-gray-400")
+          p
+            strong(font="medium")= item.label
+            span(text="sm gray-500" ml="2")= filters.day(item.date, lang)
+          if item.note
+            p(text="sm gray-600" whitespace="pre-line")= item.note
+  else
+    p(text="sm gray-600") Nothing yet. Add “I applied” to store a copy of the resume and start the timeline.
+
+  if contacts && contacts.length
+    h2(mt="6" mb="2" font="semibold") Contacts
+    ul(text="sm")
+      each contact in contacts
+        li
+          = [contact.name, contact.role].filter(Boolean).join(", ")
+          if contact.email
+            |  
+            a(href=`mailto:${contact.email}` text="blue-700" underline)= contact.email
+
+  if notes
+    h2(mt="6" mb="2" font="semibold") Notes
+    .prose(text="sm gray-700")!= filters.md(notes)

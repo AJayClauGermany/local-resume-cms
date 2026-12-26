@@ -1,0 +1,37 @@
+---
+block:
+  label: Projects
+  library:
+    name: projects
+    label: Projects
+    icon: rocket-launch
+    filename: "{name}"
+    fields:
+      - "name: text!"
+      - "url: url"
+      - name: date
+        type: text
+        description: Used to sort the projects
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - "description: textarea"
+      - "stack: list"
+      - name: highlights
+        type: object-list
+        fields: ["text: textarea", "tags: list"]
+  fields:
+    - name: title
+      type: text
+      value: Projects
+---
+include /mixins.pug
++section(title)
+  each item in items
+    +entry(item.name, null, item.date && filters.day(item.date))
+      p(text="sm gray-700")
+        = item.description
+        if item.url
+          |  
+          a(href=item.url text="accent")= filters.shortUrl(item.url)
+      if item.stack && item.stack.length
+        p(text="xs gray-500" mt="0.5")= item.stack.join(" · ")
+      +highlights(item.highlights)

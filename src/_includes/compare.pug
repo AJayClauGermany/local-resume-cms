@@ -4,8 +4,8 @@ layout: base.pug
 main(p="6")
   p(text="sm gray-500"): a(href=resume.url class="hover:underline")= `← ${resume.title}`
   h1(text="2xl" font="semibold" mt="2")= title
-  div(flex="~ gap-4" mt="4" overflow="x-auto")
+  div(grid="~ gap-6" mt="4" class="grid-cols-[repeat(auto-fill,minmax(min(100%,420px),1fr))]")
     each version in versions
-      figure(m="0" flex="1" min-w="[420px]")
+      figure(m="0")
         figcaption(mb="2" text="sm" font="medium"): a(href=version.url class="hover:underline")= version.name
-        iframe(src=version.url title=version.name w="full" class="aspect-[210/320]" border="~ gray-300" rounded)
+        iframe(src=version.url loading="lazy" title=version.name w="full" class="aspect-[210/320]" border="~ gray-300" rounded)

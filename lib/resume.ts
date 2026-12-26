@@ -195,9 +195,9 @@ function addPaper(page: Page, themes: string[]) {
   );
 
   const base = data.original;
-  const themeLinks = themes.map((name) => {
+  const themeOptions = themes.map((name) => {
     const href = name === data.originalTheme ? base : `${base}themes/${name}/`;
-    return `<a href="${escape(href)}"${name === data.theme ? ' aria-current="page"' : ""}>${escape(name)}</a>`;
+    return `<option value="${escape(href)}"${name === data.theme ? " selected" : ""}>${escape(name)}</option>`;
   });
 
   document.body.insertAdjacentHTML(
@@ -216,7 +216,10 @@ function addPaper(page: Page, themes: string[]) {
       ${
         data.type === "sent"
           ? ""
-          : `<span class="toolbar-themes">${themeLinks.join("")}<a href="${escape(base)}compare/">compare</a></span>
+          : `<label class="toolbar-themes">Theme
+               <select autocomplete="off" onchange="location.href = this.value">${themeOptions.join("")}</select>
+             </label>
+             <a class="toolbar-compare" href="${escape(base)}compare/">Compare</a>
              <a class="toolbar-edit" href="/admin?edit=${encodeURIComponent(`http://localhost${base}`)}">Edit</a>`
       }
       <button type="button" onclick="print()">Save as PDF</button>

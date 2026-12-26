@@ -1,7 +1,7 @@
 /** Builds the site with the example content */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,17 @@ test("the list of example files is up to date", () => {
   const files = Object.keys(JSON.parse(readFileSync(MANIFEST, "utf8")));
   assert.deepEqual(findExamples(join(root, "src")), files, "Run: node scripts/update-examples.ts");
 });
+
+/** A value of each field of the frontend resume */
+const FRONTEND = [
+  ...["Jordan Rivera", "Senior Frontend Engineer", "Portland, OR", "jordanrivera.example.com", "GitHub"],
+  "9 years of experience",
+  ...["Software Engineer", "Fabrikam Health", "Seattle, WA", "Sep 2018 – Mar 2022", "used by 300+ clinics"],
+  ...["Tidepool", "accessible data tables", "tidepool.example.com", "May 2024", "Web Components"],
+  ...["Languages", "Playwright"],
+  ...["Tables for everyone", "Frontend Days"],
+  ...["BSc Computer Science", "Oregon Coast University", "2012 – 2016"],
+];
 
 test("builds the example site", () => {
   const output = execFileSync(
@@ -44,7 +55,20 @@ test("builds the example site", () => {
   // Attributify
   assert.match(read("styles/uno.css"), /\[text~="sm"\]/);
 
-  assert.ok(existsSync(join(dest, "resumes/frontend-engineer/themes/ledger/index.html")));
+  // All themes print all the content
+  const themes = readdirSync(join(root, "src/_includes/themes")).map((file) => file.replace(/\.\w+$/, ""));
+  assert.ok(themes.length > 1);
+
+  for (const theme of themes) {
+    const folder = theme === "classic" ? "" : `themes/${theme}/`;
+    const text = read(`resumes/frontend-engineer/${folder}index.html`)
+      .replace(/^[^]*<main/, "<main")
+      .replace(/<[^>]+>/g, " ");
+
+    for (const value of FRONTEND) {
+      assert.ok(text.includes(value), `The theme "${theme}" doesn't print "${value}"`);
+    }
+  }
   assert.ok(existsSync(join(dest, "sent/2026-12-01-adventure-works-frontend-engineer/index.html")));
   assert.match(read("index.html"), /Adventure Works/);
 });

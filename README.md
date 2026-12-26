@@ -32,7 +32,7 @@ npm run import -- --remove-examples
 3. **Save as PDF** from the resume page. The toolbar tells you how full the page is.
 4. **Applications**: add an event to the timeline every time something happens (*I applied*, *They replied*, *Interview*…). The status, the follow-up reminders and the response rate of each resume are calculated from it.
 
-When you add *I applied*, a copy of the resume with all its data is stored in `src/sent/`. Later changes to your library don't affect it, so before an interview you can see exactly what they received. (The text is frozen, not the template: keep the PDF if you plan to change the design.)
+When you add *I applied*, a copy of the resume with all its data is stored in `src/sent/`. Later changes to your library don't affect it, so before an interview you can see exactly what they received. (The text is frozen, not the design: keep the PDF if you plan to change the theme.)
 
 | Your content             |                                          |
 | ------------------------ | ---------------------------------------- |
@@ -149,16 +149,48 @@ export const css = `.quote { font-style: italic; }`;
 
 ## Themes
 
-A theme is a Lume layout in `src/_includes/themes/`. It receives `blocks`, a list of `{ type, html, data }`: print the `html`, or ignore it and do your own markup from `data`. The only requirement is an element with the class `sheet`; the toolbar and the paper size are added automatically.
+Choose one in the *Design* view of a resume. The toolbar of the resume lets you try them, or see all of them side by side.
 
-There are two, to compare both approaches (*compare* in the toolbar of any resume):
+| Theme                                           | Look                                              | Made with                |
+| ----------------------------------------------- | ------------------------------------------------- | ------------------------ |
+| [classic](src/_includes/themes/classic.pug)     | Clean sans-serif, the default                     | Pug + UnoCSS Attributify |
+| [plain](src/styles/themes/plain.css)            | Dense, without decoration. Fits more in each page | CSS                      |
+| [sidebar](src/styles/themes/sidebar.css)        | Two columns, with skills and education at the side | TSX + CSS                |
+| [ledger](src/styles/themes/ledger.css)          | Serif, with the dates in a left column            | CSS                      |
+| [academic](src/styles/themes/academic.css)      | Centered serif, like the LaTeX resumes            | CSS                      |
+| [banner](src/styles/themes/banner.css)          | Bold, with the name over the accent color         | CSS                      |
 
-|                | [classic](src/_includes/themes/classic.pug) (default) | [ledger](src/_includes/themes/ledger.tsx)      |
-| -------------- | ----------------------------------------------------- | ---------------------------------------------- |
-| Stack          | Pug + UnoCSS Attributify                              | TSX + one plain CSS file                       |
-| Markup         | Each block has its own template                       | The theme renders the data of the blocks       |
-| Custom blocks  | Work, with the same utilities                         | Work, but keep the look of their own template  |
-| Best for       | Adding and changing blocks quickly                    | Full control of the page, with type checking   |
+If you upload the PDF to a job portal, `plain` is the safest option: some of them have problems reading two columns, like in `sidebar`.
+
+They only use fonts installed in your computer, so the result can change a bit in another one.
+
+### Create a theme
+
+There are two ways. The easiest is a stylesheet over the shared markup of [semantic.tsx](src/_includes/semantic.tsx). Create a file that gives it a name:
+
+```tsx
+// src/_includes/themes/mine.tsx
+import { createTheme } from "../semantic.tsx";
+
+export default createTheme("mine");
+```
+
+And its styles. The defaults are in [semantic.css](src/styles/semantic.css), so you only need what's different:
+
+```css
+/* src/styles/themes/mine.css */
+.mine {
+  font-family: Georgia, serif;
+
+  h2 {
+    text-align: center;
+  }
+}
+```
+
+For full control, a theme can be any Lume layout in `src/_includes/themes/`. It receives `blocks`, a list of `{ type, html, data }`: print the `html`, like `classic`, or do your own markup from `data`. The only requirement is an element with the class `sheet`; the toolbar and the paper size are added automatically.
+
+Your custom blocks work in all themes. They keep their own template, with the titles of the theme.
 
 To use another engine or CSS processor, add its [plugin](https://lume.land/plugins/) to `_config.ts` and use its extension in your blocks or themes.
 

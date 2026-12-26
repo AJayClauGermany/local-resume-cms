@@ -258,7 +258,12 @@ function resumeFields(
       type: "select",
       view: "design",
       value: DEFAULT_THEME,
-      options: [...getThemes(site).keys()],
+      description: "To see them with this resume, use <em>Compare</em> in its toolbar.",
+      options: [],
+      init(field: Data) {
+        // Not only at startup, to include the new ones
+        field.options = [...getThemes(site).keys()].map((name) => ({ value: name, label: name }));
+      },
     },
     {
       name: "contact",

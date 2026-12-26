@@ -9,9 +9,10 @@ export default function* ({ search, themes }: Lume.Data & { themes: () => string
 
     for (const theme of names.filter((name) => name !== resume.theme)) {
       yield {
-        ...pick(resume, ["title", "paper", "accent", "text_size", "profile", "original"]),
+        ...pick(resume, ["title", "paper", "accent", "text_size", "original"]),
         type: "preview",
         frozen: true, // It's already resolved
+        profile: resume.resolvedProfile,
         blocks: resume.resolved,
         originalTheme: resume.theme,
         theme,

@@ -1,0 +1,32 @@
+---
+block:
+  label: Publications
+  library:
+    name: publications
+    label: Publications
+    icon: book-open-text
+    filename: "{name}"
+    fields:
+      - "name: text!"
+      - "authors: text"
+      - name: publisher
+        type: text
+        description: Publisher, journal or conference
+      - name: date
+        type: text
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - "url: url"
+      - "summary: textarea"
+  fields:
+    - name: title
+      type: text
+      value: Publications
+---
+include /mixins.pug
++section(title)
+  each item in items
+    +entry(item.name, item.publisher, filters.day(item.date), item.url)
+      if item.authors
+        p(text="sm gray-700")= item.authors
+      if item.summary
+        p(text="sm gray-600")= item.summary

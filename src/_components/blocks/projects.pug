@@ -11,7 +11,14 @@ block:
       - "url: url"
       - name: date
         type: text
-        description: Used to sort the projects
+        description: For projects with a single date. For the others, use start and end
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - name: start
+        type: text
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - name: end
+        type: text
+        description: Leave it empty if it's ongoing
         attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
       - "description: textarea"
       - "stack: list"
@@ -26,7 +33,7 @@ block:
 include /mixins.pug
 +section(title)
   each item in items
-    +entry(item.name, null, item.date && filters.day(item.date))
+    +entry(item.name, null, filters.range(item))
       p(text="sm gray-700")
         = item.description
         if item.url

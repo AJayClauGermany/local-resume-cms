@@ -11,12 +11,17 @@ export function slug(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
-/** Name (without extension) of a YAML file that doesn't exist yet: acme, acme-2, acme-3… */
-export function uniqueName(dir: string, text: string): string {
+/**
+ * Name (without extension) of a YAML file that doesn't exist yet: acme, acme-2, acme-3…
+ * Pass a folder, or a function to know if a name is taken.
+ */
+export function uniqueName(where: string | ((name: string) => boolean), text: string): string {
+  const exists =
+    typeof where === "string" ? (name: string) => existsSync(join(where, `${name}.yml`)) : where;
   const base = slug(text) || "untitled";
   let name = base;
 
-  for (let i = 2; existsSync(join(dir, `${name}.yml`)); i++) {
+  for (let i = 2; exists(name); i++) {
     name = `${base}-${i}`;
   }
 

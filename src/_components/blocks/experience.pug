@@ -10,6 +10,7 @@ block:
     fields:
       - "role: text!"
       - "organization: text!"
+      - "url: url"
       - "location: text"
       - name: start
         type: text
@@ -37,7 +38,7 @@ block:
 include /mixins.pug
 +section(title)
   each item in items
-    +entry(item.role, item.organization, filters.range(item))
+    +entry(item.role, item.organization, filters.range(item), item.url)
       if item.location || item.summary
         p(text="sm gray-600")= [item.location, item.summary].filter(Boolean).join(" — ")
       +highlights(item.highlights)

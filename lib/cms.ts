@@ -9,6 +9,7 @@ import { labelize, type BlockRegistry, type Field, type Library } from "./blocks
 import { escape } from "./format.ts";
 import { commitContent } from "./git.ts";
 import { fillPattern, uniqueName } from "./names.ts";
+import { contentReferences, PRIVATE_FILE, privateName, readPrivate, reference } from "./private.ts";
 import type { Data } from "./resolve.ts";
 import { DEFAULT_ACCENT, DEFAULT_THEME, getThemes } from "./resume.ts";
 import { freezeResume } from "./tracker.ts";
@@ -155,7 +156,36 @@ export function createResumeCms(site: Site, { blocks, libraries }: BlockRegistry
     store: "src:_data/profile.yml",
     previewUrl: previewResume(site),
     transform: (data) => void tidy(data),
-    fields: toForm(PROFILE_FIELDS),
+    fields: toForm(profileFields(site)),
+  });
+
+  cms.document({
+    name: "private",
+    label: "Private data",
+    icon: "lock",
+    description: `Your phone, emails… Stored in <code>src/${PRIVATE_FILE}</code>, which Git ignores. Write <code>$private.name</code> in any other text to use a value from here.`,
+    store: `src:${PRIVATE_FILE}`,
+    previewUrl: previewResume(site),
+    transform: (data) => void tidy(data),
+    fields: [
+      {
+        name: "values",
+        type: "map",
+        label: "Private value",
+        description: "Name and value. For example, <code>email_linkedin</code> to have a different email there.",
+        init(_field: Data, _cms: unknown, data?: Data) {
+          if (data) {
+            // Suggest the names already in use
+            const names = [...contentReferences(site.src())].map((name) => [name, ""]);
+            data.values = { ...Object.fromEntries(names), ...data.values };
+          }
+        },
+        transform: (values: Record<string, string>) =>
+          Object.fromEntries(
+            Object.entries(values).map(([name, value]) => [privateName(name), value.trim()]),
+          ),
+      },
+    ],
   });
 
   for (const library of libraries.values()) {
@@ -230,6 +260,13 @@ function resumeFields(
       value: DEFAULT_THEME,
       options: [...getThemes(site).keys()],
     },
+    {
+      name: "contact",
+      type: "object",
+      label: "Contact details in this resume",
+      description: "Leave them empty to use the ones in your profile.",
+      fields: ["email", "phone", "location"].map((name) => contactField(site, name)),
+    },
     { name: "paper", type: "select", view: "design", value: "A4", options: ["A4", "Letter"] },
     {
       name: "accent",
@@ -296,21 +333,38 @@ function libraryFields(library: Library): Field[] {
   ];
 }
 
-const PROFILE_FIELDS: Field[] = [
-  "name: text!",
-  { name: "headline", type: "text", description: "Each resume can use a different one." },
-  "email: email",
-  "phone: text",
-  "location: text",
-  {
-    name: "links",
-    type: "object-list",
-    fields: [
-      { name: "label", type: "text", description: "If it's empty, the URL is shown." },
-      "url: url!",
-    ],
-  },
-];
+/** A text that suggests the private values */
+function contactField(site: Site, name: string): Field {
+  return {
+    name,
+    type: "text",
+    init(field: Data) {
+      field.options = Object.keys(readPrivate(site.src())).map(reference);
+    },
+  };
+}
+
+function profileFields(site: Site): Field[] {
+  return [
+    "name: text!",
+    { name: "headline", type: "text", description: "Each resume can use a different one." },
+    {
+      ...(contactField(site, "email") as Data),
+      description:
+        'To keep it out of Git, store it in <a href="/admin/document/private/edit">Private data</a> and write here <code>$private.email</code>.',
+    } as Field,
+    contactField(site, "phone"),
+    contactField(site, "location"),
+    {
+      name: "links",
+      type: "object-list",
+      fields: [
+        { name: "label", type: "text", description: "If it's empty, the URL is shown." },
+        "url: url!",
+      ],
+    },
+  ];
+}
 
 const APPLICATION_FIELDS: Field[] = [
   "company: text!",
@@ -345,7 +399,7 @@ const APPLICATION_FIELDS: Field[] = [
   {
     name: "contacts",
     type: "object-list",
-    fields: ["name: text", "role: text", "email: email"],
+    fields: ["name: text", "role: text", "email: text"],
   },
   { name: "notes", type: "markdown", upload: false },
   {

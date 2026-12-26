@@ -36,7 +36,7 @@ export function formatDate(value: unknown, lang = "en"): string {
 
 /** "Mar 2021 – Present" */
 export function formatRange({ start, end, date }: Dates, present = "Present", lang = "en"): string {
-  if (!start) {
+  if (!start || start === end) {
     return formatDate(end ?? date, lang);
   }
   return `${formatDate(start, lang)} – ${end ? formatDate(end, lang) : present}`;

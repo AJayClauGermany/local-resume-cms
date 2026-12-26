@@ -20,7 +20,9 @@ main(max-w="5xl" mx="auto" p="6")
   header(flex="~ wrap gap-3" items="center" justify="between")
     h1(text="2xl" font="semibold") Resume CMS
     nav(flex="~ gap-4" text="sm gray-600")
+      a(href="/import/" class="hover:underline") Import
       a(href="/admin/document/profile/edit" class="hover:underline") Profile
+      a(href="/admin/document/private/edit" class="hover:underline") Private data
       a(href="/admin" class="hover:underline") Library and settings
 
   section(grid="~ cols-2 gap-3" class="sm:grid-cols-4" mt="6")
@@ -83,4 +85,7 @@ main(max-w="5xl" mx="auto" p="6")
                 td(class=cells whitespace="nowrap")
                   a(href=`/admin/collection/resumes/${item.basename}.yml/edit` class="text-blue-700 hover:underline") Edit
     else
-      p(text="sm gray-600") Create your first resume to start.
+      p(text="sm gray-600")
+        | Create your first resume to start, or 
+        a(href="/import/" text="blue-700" underline) import one
+        | .

@@ -23,6 +23,7 @@ test("formats dates without shifting them to the local timezone", () => {
   assert.equal(formatDate("Summer 2020"), "Summer 2020");
   assert.equal(formatRange({ start: "2021-03" }), "Mar 2021 – Present");
   assert.equal(formatRange({ end: 2016 }), "2016");
+  assert.equal(formatRange({ start: "2016-08", end: "2016-08" }), "Aug 2016");
   assert.equal(shortUrl("https://www.example.com/me/"), "example.com/me");
 });
 
@@ -95,7 +96,7 @@ test("serves only the CDN files used by the CMS", async () => {
   assert.equal(await readCdnFile("npm/@phosphor-icons/core@2.1.1/assets/regular/../../package.json"), undefined);
 });
 
-test("commits only the content", () => {
+test("commits only the content, without private values", () => {
   const cwd = join(tmp, "repo");
   mkdirSync(join(cwd, "src/resumes"), { recursive: true });
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
@@ -111,4 +112,20 @@ test("commits only the content", () => {
   assert.equal(git("show", "--name-only", "--format=").trim(), "src/resumes/one.yml");
   assert.equal(git("status", "--porcelain").trim(), "A  code.ts");
   assert.equal(commitContent(cwd), "Everything was already saved.");
+
+  // It works with ignored folders, but not with private values
+  mkdirSync(join(cwd, "src/sent"));
+  mkdirSync(join(cwd, "src/_private"));
+  writeFileSync(join(cwd, ".gitignore"), "src/_private/\nsrc/sent/\n");
+  writeFileSync(join(cwd, "src/sent/copy.yml"), "title: Copy\n");
+  writeFileSync(join(cwd, "src/_private/data.yml"), "values:\n  phone: +1 555 0100\n");
+  writeFileSync(join(cwd, "src/resumes/two.yml"), "phone: (+1) 555-0100\n");
+  const refused = commitContent(cwd);
+  assert.match(refused, /two\.yml: write \$private\.phone/);
+  assert.doesNotMatch(refused, /555/);
+  assert.match(git("status", "--porcelain"), /\?\? src\/resumes\/two\.yml/);
+
+  writeFileSync(join(cwd, "src/resumes/two.yml"), "phone: $private.phone\n");
+  assert.match(commitContent(cwd), /Update resumes/);
+  assert.equal(git("show", "--name-only", "--format=").trim(), "src/resumes/two.yml");
 });

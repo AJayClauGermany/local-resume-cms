@@ -46,6 +46,9 @@
     cursor: pointer;
   }
 }
+.toolbar .toolbar-warning {
+  color: #fbbf24;
+}
 .toolbar-space {
   flex: 1;
 }

@@ -12,6 +12,13 @@ import type Site from "@lumeland/core/site.ts";
 import { reloadProcess } from "@lumeland/core/services/hmr.ts";
 import { fingerprint, loadBlocks, type BlockRegistry } from "./blocks.ts";
 import { escape } from "./format.ts";
+import {
+  fillPrivate,
+  PRIVATE_FILE,
+  readPrivate,
+  snapshotFile,
+  type PrivateValues,
+} from "./private.ts";
 import { resolveBlocks, type Data, type ResolvedBlock } from "./resolve.ts";
 
 export const DEFAULT_THEME = "classic";
@@ -55,11 +62,24 @@ export function resumes(registry: BlockRegistry) {
 
     site.preprocess(async (pages) => {
       const themes = getThemes(site);
+      const current = readPrivate(site.src());
+      const missing = new Set<string>();
 
       for (const page of pages) {
-        if (RESUME_TYPES.has(page.data.type)) {
-          await prepare(page, registry, themes);
+        const { type, basename } = page.data;
+
+        if (RESUME_TYPES.has(type)) {
+          const values =
+            type === "sent"
+              ? { ...current, ...readPrivate(site.src(), snapshotFile(basename)) }
+              : current;
+          await prepare(page, registry, themes, values);
+          page.data.missingPrivate.forEach((name: string) => missing.add(name));
         }
+      }
+
+      if (missing.size) {
+        console.warn(`[private] Without a value in src/${PRIVATE_FILE}: ${[...missing].join(", ")}`);
       }
     });
 
@@ -88,7 +108,12 @@ export function resumes(registry: BlockRegistry) {
   };
 }
 
-async function prepare(page: Page, registry: BlockRegistry, themes: Map<string, string>) {
+async function prepare(
+  page: Page,
+  registry: BlockRegistry,
+  themes: Map<string, string>,
+  privateValues: PrivateValues,
+) {
   const data = page.data as Data;
   const theme = data.theme ?? DEFAULT_THEME;
   const layout = themes.get(theme);
@@ -108,10 +133,21 @@ async function prepare(page: Page, registry: BlockRegistry, themes: Map<string, 
   data.original ??= data.url;
   data.originalTheme ??= theme;
   data.layout = layout;
+
+  // These two keep the references to the private values, so they can be stored in Git
   data.resolved = resolved;
-  data.documentTitle = [data.profile?.name, data.title].filter(Boolean).join(" - ");
+  data.resolvedProfile = { ...data.profile, ...data.contact };
+
+  const missing = new Set<string>();
+  const fill = <T>(value: T) => fillPrivate(value, privateValues, missing);
+  const blocks = fill(resolved);
+
+  data.profile = fill(data.resolvedProfile);
+  data.title = fill(data.title);
+  data.documentTitle = [data.profile.name, data.title].filter(Boolean).join(" - ");
+  data.missingPrivate = [...missing];
   data.blocks = await Promise.all(
-    resolved.map(
+    blocks.map(
       async (block): Promise<RenderedBlock> => ({
         type: block.type,
         html: await renderBlock(block, data, registry),
@@ -132,7 +168,7 @@ async function renderBlock(block: ResolvedBlock, data: Data, registry: BlockRegi
     return await data.comp[definition.folder][block.type]({
       items: [],
       ...block,
-      profile: data.profile ?? {},
+      profile: data.profile,
     });
   } catch (error) {
     const { message } = error as Error;
@@ -171,6 +207,11 @@ function addPaper(page: Page, themes: string[]) {
       <strong>${escape(data.title ?? "")}</strong>
       ${data.type === "sent" ? `<span>Frozen copy, sent ${escape(String(data.sent_on))}</span>` : ""}
       <span id="page-count"></span>
+      ${
+        data.missingPrivate.length
+          ? `<a class="toolbar-warning" href="/admin/document/private/edit" target="_top">Missing private data: ${escape(data.missingPrivate.join(", "))}</a>`
+          : ""
+      }
       <span class="toolbar-space"></span>
       ${
         data.type === "sent"

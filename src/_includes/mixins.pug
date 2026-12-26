@@ -16,14 +16,24 @@ mixin section(title)
       )= title
     block
 
-//- An entry with its dates at the right
-mixin entry(title, subtitle, aside)
+//- An entry with its dates at the right. The optional URL links the subtitle, or the title
+mixin entry(title, subtitle, aside, url)
+  if !title
+    - title = subtitle; subtitle = null;
   article(mb="3" class="last:mb-0")
     div(flex="~ gap-4" justify="between" items="baseline" break="inside-avoid after-avoid")
       h3(text="base" font="semibold")
-        = title
+        if url && !subtitle
+          a(href=url)= title
+        else
+          = title
         if subtitle
-          span(font="normal" text="gray-600")= ` · ${subtitle}`
+          span(font="normal" text="gray-600")
+            = " · "
+            if url
+              a(href=url)= subtitle
+            else
+              = subtitle
       if aside
         span(text="sm gray-500" whitespace="nowrap" tabular-nums)= aside
     block

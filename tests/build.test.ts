@@ -5,11 +5,17 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { findExamples, MANIFEST } from "../lib/examples.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 // Inside node_modules, to be ignored by Git and by the watcher of Lume
 const dest = mkdtempSync(join(root, "node_modules/.test-"));
 after(() => rmSync(dest, { recursive: true }));
+
+test("the list of example files is up to date", () => {
+  const files = Object.keys(JSON.parse(readFileSync(MANIFEST, "utf8")));
+  assert.deepEqual(findExamples(join(root, "src")), files, "Run: node scripts/update-examples.ts");
+});
 
 test("builds the example site", () => {
   const output = execFileSync(
@@ -20,6 +26,7 @@ test("builds the example site", () => {
   const read = (path: string) => readFileSync(join(dest, path), "utf8");
 
   assert.doesNotMatch(output, /\[blocks\]|ERROR/);
+  assert.ok(!existsSync(join(dest, "_private")));
 
   // Tailored by focus
   const frontend = read("resumes/frontend-engineer/index.html");

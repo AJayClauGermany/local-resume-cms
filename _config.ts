@@ -7,6 +7,7 @@ import unocss from "@lumeland/plugin-unocss";
 import { loadBlocks } from "./lib/blocks.ts";
 import { createResumeCms } from "./lib/cms.ts";
 import { formatters } from "./lib/format.ts";
+import { importer } from "./lib/importer.ts";
 import { localOnly } from "./lib/local_only.ts";
 import { resumes } from "./lib/resume.ts";
 import { tracker } from "./lib/tracker.ts";
@@ -41,6 +42,7 @@ site.use(formatters());
 site.use(resumes(registry));
 site.use(tracker({ followUpDays: 10 }));
 site.use(cmsPlugin({ cms: createResumeCms(site, registry) }));
+site.use(importer(registry));
 site.use(localOnly());
 
 export default site;

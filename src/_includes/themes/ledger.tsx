@@ -31,20 +31,38 @@ function Highlights({ items, md }: { items?: { text?: string }[]; md: Lume.Helpe
 }
 
 /** An entry with something (usually dates) in the left column */
-function row(aside: string, title: string, subtitle?: string, extra?: unknown) {
+function row(aside: string, title: string, subtitle?: string, extra?: unknown, url?: string) {
   return (
     <article>
       <p class="ledger-aside">{aside}</p>
       <div>
         <h3>
-          {title}
-          {subtitle ? <span>, {subtitle}</span> : null}
+          {url && !subtitle ? <a href={url}>{title}</a> : title}
+          {subtitle ? <span>, {url ? <a href={url}>{subtitle}</a> : subtitle}</span> : null}
         </h3>
         {extra as Lume.Data}
       </div>
     </article>
   );
 }
+
+/** Experience and volunteering */
+const positions: Renderer = ({ title, items = [] }, _props, { md, range }) => (
+  <Section title={title}>
+    {items.map((item) =>
+      row(
+        range(item),
+        item.role ?? item.organization,
+        item.role && item.organization,
+        <>
+          {item.summary ? <p>{item.summary}</p> : null}
+          <Highlights items={item.highlights} md={md} />
+        </>,
+        item.url,
+      ),
+    )}
+  </Section>
+);
 
 const renderers: Record<string, Renderer> = {
   headline: (block, { profile }, { shortUrl }) => (
@@ -68,17 +86,29 @@ const renderers: Record<string, Renderer> = {
     </Section>
   ),
 
-  experience: ({ title, items = [] }, _props, { md, range }) => (
+  experience: positions,
+  volunteering: positions,
+
+  awards: ({ title, items = [] }, _props, { day }) => (
+    <Section title={title}>
+      {items.map((item) =>
+        row(day(item.date), item.name, item.issuer, item.summary ? <p>{item.summary}</p> : null),
+      )}
+    </Section>
+  ),
+
+  publications: ({ title, items = [] }, _props, { day }) => (
     <Section title={title}>
       {items.map((item) =>
         row(
-          range(item),
-          item.role,
-          item.organization,
+          day(item.date),
+          item.name,
+          item.publisher,
           <>
+            {item.authors ? <p>{item.authors}</p> : null}
             {item.summary ? <p>{item.summary}</p> : null}
-            <Highlights items={item.highlights} md={md} />
           </>,
+          item.url,
         ),
       )}
     </Section>
@@ -97,11 +127,11 @@ const renderers: Record<string, Renderer> = {
     </Section>
   ),
 
-  projects: ({ title, items = [] }, _props, { md, day, shortUrl }) => (
+  projects: ({ title, items = [] }, _props, { md, range, shortUrl }) => (
     <Section title={title}>
       {items.map((item) =>
         row(
-          day(item.date),
+          range(item),
           item.name,
           undefined,
           <>

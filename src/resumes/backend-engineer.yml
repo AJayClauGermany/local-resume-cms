@@ -29,3 +29,5 @@ blocks:
 theme: ledger
 paper: Letter
 accent: '#9a3412'
+contact:
+  email: $private.email_linkedin

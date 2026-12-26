@@ -1,0 +1,26 @@
+---
+block:
+  label: Awards
+  library:
+    name: awards
+    label: Awards
+    icon: trophy
+    filename: "{name}"
+    fields:
+      - "name: text!"
+      - "issuer: text"
+      - name: date
+        type: text
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - "summary: textarea"
+  fields:
+    - name: title
+      type: text
+      value: Awards
+---
+include /mixins.pug
++section(title)
+  each item in items
+    +entry(item.name, item.issuer, filters.day(item.date))
+      if item.summary
+        p(text="sm gray-600")= item.summary

@@ -16,14 +16,14 @@ npm install
 npm start
 ```
 
-Open <http://localhost:3000>. It comes with example data; to start from scratch, delete it and restart:
+Open <http://localhost:3000>. It comes with example data. To replace it with yours, [import a resume](#import) or delete it (only the files that you haven't edited):
 
 ```bash
-rm -r src/applications src/sent src/resumes src/_data/library src/_data/profile.yml
+npm run import -- --remove-examples
 ```
 
 > [!IMPORTANT]
-> Your resume and applications are personal data. If you push them, use a **private** repository.
+> Your email and phone are kept [out of Git](#private-data), but your resumes and applications aren't. If you push them to a public repository, everybody can read them, including salaries, notes and contacts.
 
 ## How it works
 
@@ -41,8 +41,70 @@ When you add *I applied*, a copy of the resume with all its data is stored in `s
 | `src/resumes/`           | One file per version of your resume      |
 | `src/applications/`      | One file per application                 |
 | `src/sent/`              | Copies of what you sent                  |
+| `src/_private/`          | Private values, ignored by Git           |
 
 To save it in Git, use the *commit* action in the user menu of the CMS (only commits these folders, never pushes) or Git as usual.
+
+## Import
+
+Open *Import* in the dashboard, or use the terminal (`--dry-run` only shows what it would do):
+
+```bash
+npm run import -- ~/Downloads/resume.json --dry-run
+```
+
+| Format                                      | File                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| [JSON Resume](https://jsonresume.org)       | `.json`, or the same data in YAML. Many tools can export it                |
+| [Reactive Resume](https://rxresu.me)        | JSON export, current version and version 4                                 |
+| [RenderCV](https://rendercv.com)            | `.yaml`                                                                    |
+| [YAMLResume](https://yamlresume.dev)        | `.yml`                                                                     |
+| LinkedIn                                    | ZIP file from *Settings → Data privacy → Get a copy of your data*          |
+
+- The entries go to your library, and a new resume shows them in the original order. The design isn't imported.
+- Nothing is overwritten: entries that you already have are skipped, and only the empty fields of the profile are filled. You can import from several tools.
+- The email and phone are stored as private data. If you already have others, the new ones are used only in the imported resume.
+- It tells you what couldn't be imported.
+
+PDF and Word files don't have structured data. An AI agent can convert them: see [below](#ai-agents). To support another format, add an adapter in [lib/import/formats.ts](lib/import/formats.ts).
+
+## Private data
+
+`src/_private/` is ignored by Git. Store there any value that shouldn't be public, in *Private data* in the CMS or by hand:
+
+```yaml
+# src/_private/data.yml
+values:
+  email: me@example.com
+  email_linkedin: me+linkedin@example.com
+  phone: +1 555 0100
+```
+
+And use it by name in any other text: `$private.email`.
+
+```yaml
+# src/_data/profile.yml
+email: $private.email
+phone: $private.phone
+```
+
+```yaml
+# src/resumes/linkedin.yml: a different email only in this resume
+contact:
+  email: $private.email_linkedin
+```
+
+- Copies of sent resumes keep the names too. The values at that time are stored in `src/_private/sent/`.
+- If a value is missing, for example in other computer, it's left out and the toolbar tells you.
+- The *commit* action refuses to save files with a private value pasted in them. If you use Git directly, `npm run private` does the same check. It looks at the current files, not at the history.
+- Git doesn't back up this folder: copy it yourself.
+- The PDFs and the built site (`_site/`) include the real values. Don't publish that folder.
+
+To keep whole folders out of Git, like `src/applications/`, add them to [.gitignore](.gitignore) (there are examples).
+
+## AI agents
+
+As everything is text, an agent like Claude Code can tailor resumes, convert a PDF or create blocks. [AGENTS.md](AGENTS.md) explains the project to them, and asks them to use the private values by name, without reading them. That's an instruction, not a barrier: to enforce it, deny access to `src/_private/` and `_site/` in the settings of your agent.
 
 ## Custom blocks
 
@@ -115,4 +177,4 @@ npm test
 npm run check
 ```
 
-The code is in `lib/`; `lib/resolve.ts` (what goes in each resume) and `lib/applications.ts` (tracking) are the places to start. The build test expects the example content.
+The code is in `lib/`; `lib/resolve.ts` (what goes in each resume) and `lib/applications.ts` (tracking) are the places to start. `lib/import/` has the importer. The tests expect the example content; if you change it, run `node scripts/update-examples.ts`.

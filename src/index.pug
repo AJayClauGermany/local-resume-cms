@@ -10,6 +10,10 @@ mixin stat(value, label)
     p(text="2xl" font="semibold" tabular-nums)= value
     p(text="sm gray-500")= label
 
+mixin lock(item)
+  if item.isPrivate
+    span(title="Private: Git ignores it" class="ml-1.5 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600") Private
+
 mixin button(href, label)
   a(href=href class="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 whitespace-nowrap")= label
 
@@ -47,6 +51,7 @@ main(max-w="5xl" mx="auto" p="6")
               tr(border="b gray-100" class="last:border-0")
                 td(class=cells)
                   a(href=item.url class="font-medium hover:underline")= item.company
+                  +lock(item)
                   p(text="gray-500")= item.role
                 td(class=cells)
                   +status(item.tracking)
@@ -74,7 +79,9 @@ main(max-w="5xl" mx="auto" p="6")
           tbody
             each item in resumes
               tr(border="b gray-100" class="last:border-0")
-                td(class=cells): a(href=item.url class="font-medium hover:underline")= item.title
+                td(class=cells)
+                  a(href=item.url class="font-medium hover:underline")= item.title
+                  +lock(item)
                 td(class=cells text="gray-500")= (item.focus || []).join(", ") || "everything"
                 td(class=cells tabular-nums)= item.summary.sent
                 td(class=cells tabular-nums)

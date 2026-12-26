@@ -1,17 +1,20 @@
 /** The configuration of LumeCMS, generated from the blocks */
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import createCMS from "@lumeland/cms";
 import { parse } from "deno-std/yaml/parse.js";
 import type { PreviewUrl } from "@lumeland/cms/types.ts";
 import type Site from "@lumeland/core/site.ts";
 import { EVENTS, localToday, track } from "./applications.ts";
 import { labelize, type BlockRegistry, type Field, type Library } from "./blocks.ts";
+import { findContent, freeName, makePrivate, type Folder } from "./content.ts";
 import { escape } from "./format.ts";
 import { commitContent } from "./git.ts";
 import { fillPattern, uniqueName } from "./names.ts";
 import { contentReferences, PRIVATE_FILE, privateName, readPrivate, reference } from "./private.ts";
 import type { Data } from "./resolve.ts";
 import { DEFAULT_ACCENT, DEFAULT_THEME, getThemes } from "./resume.ts";
+import { ContentStorage, Files } from "./storage.ts";
 import { freezeResume } from "./tracker.ts";
 import { tidy } from "./yaml.ts";
 
@@ -114,14 +117,19 @@ export function createResumeCms(site: Site, { blocks, libraries }: BlockRegistry
     },
   });
 
+  cms.storage("src", new Files({ root: site.src() }));
+  for (const folder of ["resumes", "applications"] as const) {
+    cms.storage(folder, new ContentStorage(site.src(), folder));
+  }
+
   cms.collection({
     name: "resumes",
     label: "Resumes",
     icon: "file-text",
     description: "One file per version of your resume. Duplicate one to tailor it for a job.",
-    store: "src:resumes/*.yml",
-    documentName: fileName(site.src("resumes"), "{title}"),
-    documentLabel: fileLabel,
+    store: "resumes",
+    documentName: contentName(site, "resumes", "{title}"),
+    documentLabel: (name) => ({ label: fileLabel(name), flags: privateFlag(site, "resumes", name) }),
     transform: (data) => void tidy(data),
     fields: toForm(resumeFields(site, blocks, libraries)),
   });
@@ -131,17 +139,20 @@ export function createResumeCms(site: Site, { blocks, libraries }: BlockRegistry
     label: "Applications",
     icon: "paper-plane-tilt",
     description: "Where you sent your resume and what happened next.",
-    store: "src:applications/*.yml",
-    documentName: fileName(site.src("applications"), "{company}-{role}"),
+    store: "applications",
+    documentName: contentName(site, "applications", "{company}-{role}"),
     documentLabel: (name) => ({
       label: fileLabel(name),
-      flags: applicationFlags(site.src("applications", name)),
+      flags: { ...applicationFlags(site, name), ...privateFlag(site, "applications", name) },
     }),
     transform(data) {
       tidy(data);
       const applied = data.timeline?.some((item: Data) => item.event === "applied");
       if (applied && data.resume && !data.sent) {
         data.sent = freezeResume(site, data);
+      }
+      if (data.private && data.sent) {
+        makePrivate(site.src(), "sent", data.sent);
       }
       tidy(data);
     },
@@ -209,7 +220,7 @@ export function createResumeCms(site: Site, { blocks, libraries }: BlockRegistry
     name: "commit",
     icon: "git-commit",
     description:
-      "Save your resumes, library and applications in the local Git history. Nothing is pushed.",
+      "Save your content in the local Git history. The private folder is saved in its own repository, if it has one. Nothing is pushed.",
     action: () =>
       new Response(
         `<!doctype html><body style="font:14px system-ui;color-scheme:light dark"><pre style="white-space:pre-wrap">${escape(commitContent(site.root()))}</pre>`,
@@ -231,6 +242,12 @@ function resumeFields(
       type: "text",
       description: "Used in the dashboard and in the name of the PDF, but not in the resume itself.",
       attributes: { required: true, placeholder: "Frontend Engineer" },
+    },
+    {
+      name: "private",
+      type: "checkbox",
+      label: "Private",
+      description: `Store it in <code>src/private/resumes/</code>, which Git ignores. ${HISTORY_HELP}`,
     },
     {
       name: "focus",
@@ -371,9 +388,18 @@ function profileFields(site: Site): Field[] {
   ];
 }
 
+const HISTORY_HELP = "If it was already committed, it's still in the history of the repository.";
+
 const APPLICATION_FIELDS: Field[] = [
   "company: text!",
   "role: text!",
+  {
+    name: "private",
+    type: "checkbox",
+    label: "Private",
+    value: true,
+    description: `Store it, and the copy of the resume, in <code>src/private/</code>, which Git ignores. ${HISTORY_HELP}`,
+  },
   {
     name: "resume",
     type: "relation",
@@ -412,7 +438,7 @@ const APPLICATION_FIELDS: Field[] = [
     type: "text",
     label: "Stored copy",
     description:
-      'The copy in <code>src/sent/</code> of the resume you sent. It\'s created automatically after adding "I applied". Clear it to store a new one.',
+      'The name of the copy of the resume you sent. It\'s created automatically after adding "I applied". Clear it to store a new one.',
   },
 ];
 
@@ -421,12 +447,22 @@ function fileName(dir: string, pattern: string) {
   return (data: Data) => `${uniqueName(dir, fillPattern(pattern, data))}.yml`;
 }
 
+function contentName(site: Site, folder: Folder, pattern: string) {
+  return (data: Data) => `${freeName(site.src(), folder, fillPattern(pattern, data))}.yml`;
+}
+
 function fileLabel(name: string): string {
   return labelize(name.replace(/\.yml$/, ""));
 }
 
-function applicationFlags(file: string): Record<string, string> {
+function privateFlag(site: Site, folder: Folder, file: string): Record<string, string> {
+  const isPrivate = findContent(site.src(), folder, file.replace(/\.yml$/, ""))?.startsWith("private/");
+  return isPrivate ? { "Ignored by Git": "Private" } : {};
+}
+
+function applicationFlags(site: Site, name: string): Record<string, string> {
   try {
+    const file = join(site.src(), findContent(site.src(), "applications", name.replace(/\.yml$/, ""))!);
     const { status, followUp } = track(parse(readFileSync(file, "utf8")) as Data);
     return { Status: status, ...(followUp && { "Next step": "Follow up?" }) };
   } catch {

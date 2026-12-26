@@ -1,19 +1,18 @@
 /**
- * Private values (phone, email…) live in src/_private/, which Git ignores.
+ * Private values (phone, email…) live in src/private/data.yml, which Git ignores.
  * Content that is stored in Git refers to them by name: `$private.email`.
  * They are replaced only when a page is rendered.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parse } from "deno-std/yaml/parse.js";
+import { FOLDERS, places, PRIVATE_DIR } from "./content.ts";
 import type { Data } from "./resolve.ts";
 import { toYaml } from "./yaml.ts";
 
 export type PrivateValues = Record<string, string>;
 
-/** Lume ignores the folders starting with "_", so this one is never published */
-export const PRIVATE_DIR = "_private";
 export const PRIVATE_FILE = `${PRIVATE_DIR}/data.yml`;
 
 const REFERENCE = /\$private\.([\w-]+)/g;
@@ -48,9 +47,11 @@ export function writePrivate(src: string, values: PrivateValues, file = PRIVATE_
   writeFileSync(path, toYaml({ values }));
 }
 
+const SNAPSHOTS = `${PRIVATE_DIR}/sent-values`;
+
 /** The values at the time a resume was sent */
 export function snapshotFile(sentName: string): string {
-  return `${PRIVATE_DIR}/sent/${sentName}.yml`;
+  return `${SNAPSHOTS}/${sentName}.yml`;
 }
 
 /** Copy the data with the references replaced. The names without a value are added to `missing` */
@@ -95,7 +96,7 @@ function mapStrings(value: unknown, fn: (text: string) => string): unknown {
 export function contentReferences(src: string): Set<string> {
   const names = new Set<string>();
 
-  for (const folder of ["_data", "resumes", "applications", "sent"]) {
+  for (const folder of ["_data", ...FOLDERS.flatMap(places)]) {
     const dir = join(src, folder);
     const files = existsSync(dir) ? (readdirSync(dir, { recursive: true }) as string[]) : [];
     for (const file of files.filter((file) => /\.ya?ml$/.test(file))) {
@@ -118,12 +119,12 @@ export interface Leak {
  */
 export function findLeaks(root: string, files = gitFiles(root)): Leak[] {
   const src = join(root, "src");
-  const snapshots = join(src, PRIVATE_DIR, "sent");
+  const snapshots = join(src, SNAPSHOTS);
   const sources = [
     PRIVATE_FILE,
     ...(existsSync(snapshots) ? readdirSync(snapshots) : [])
       .filter((file) => file.endsWith(".yml"))
-      .map((file) => `${PRIVATE_DIR}/sent/${file}`),
+      .map((file) => `${SNAPSHOTS}/${file}`),
   ];
   const patterns = new Map<string, { name: string; pattern: RegExp }>();
 
@@ -142,7 +143,8 @@ export function findLeaks(root: string, files = gitFiles(root)): Leak[] {
 
   return files.flatMap((file) => {
     const path = join(root, file);
-    const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+    // Deleted files, and links to folders, are listed too
+    const text = statSync(path, { throwIfNoEntry: false })?.isFile() ? readFileSync(path, "utf8") : "";
     const names = [...patterns.values()].filter(({ pattern }) => pattern.test(text));
     return [...new Set(names.map(({ name }) => name))].map((name) => ({ file, name }));
   });

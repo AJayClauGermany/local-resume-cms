@@ -4,7 +4,9 @@ Local resume CMS built with [Lume](https://lume.land). All the content is YAML i
 
 ## Private data
 
-- **Don't read or print `src/_private/` nor `_site/`** (the built pages include the private values), unless the user asks for it.
+- **Don't read or print `src/private/data.yml`, `src/private/sent-values/` nor `_site/`** (the built pages include the private values), unless the user asks for it.
+- The rest of `src/private/` has resumes and applications that the user doesn't want to publish. Read them only if the task needs it, and don't copy their content to other files, commits or pull requests.
+- `src/private/` can be a Git repository inside the project. Never add it to the repository of the project, and don't push it.
 - To use a private value, write its name: `$private.email`. Don't write emails, phones or addresses of the user in any other file.
 - `npm run private` shows the available names without their values, and fails if a private value was pasted in a file that Git stores. Run it before committing.
 - If a value is missing, ask the user to add it in <http://localhost:3000/admin/document/private/edit>. Don't ask for it in the chat.
@@ -17,6 +19,7 @@ Local resume CMS built with [Lume](https://lume.land). All the content is YAML i
 | `src/_data/library/<library>/*.yml` | Reusable entries, one per file                                 |
 | `src/resumes/*.yml`                 | `title`, `focus`, `blocks`, `contact`, `theme`, `paper`…       |
 | `src/applications/*.yml`            | One per application. `timeline` is a list of `event` and `date` |
+| `src/private/{resumes,applications,sent}/*.yml` | The same content, ignored by Git. Create the new applications here |
 | `src/sent/*.yml`                    | What was sent. **Never edit these files**                      |
 
 - The fields of each library and block are in the front matter of `src/_components/blocks/` and `src/_components/custom/`. The events of the timeline are in `lib/applications.ts`.

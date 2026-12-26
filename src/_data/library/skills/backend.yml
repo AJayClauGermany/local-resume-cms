@@ -1,0 +1,10 @@
+name: Backend
+skills:
+  - PostgreSQL
+  - Kafka
+  - gRPC
+  - Kubernetes
+  - Terraform
+tags:
+  - backend
+order: 3

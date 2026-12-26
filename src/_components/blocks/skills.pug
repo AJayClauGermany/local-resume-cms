@@ -1,0 +1,24 @@
+---
+block:
+  label: Skills
+  library:
+    name: skills
+    label: Skills
+    icon: wrench
+    description: Groups of related skills.
+    filename: "{name}"
+    fields:
+      - "name: text!"
+      - name: skills
+        type: list
+  fields:
+    - name: title
+      type: text
+      value: Skills
+---
+include /mixins.pug
++section(title)
+  dl(grid="~ cols-[max-content_1fr] gap-x-4 gap-y-1" text="sm")
+    each item in items
+      dt(font="medium" text="gray-900")= item.name
+      dd(text="gray-700")= (item.skills || []).join(", ")

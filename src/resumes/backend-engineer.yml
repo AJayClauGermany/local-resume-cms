@@ -1,0 +1,33 @@
+title: Backend Engineer
+focus:
+  - backend
+blocks:
+  - type: headline
+    headline: Senior Backend Engineer
+  - type: summary
+    text: >-
+      Backend engineer focused on event-driven systems, data and reliability.
+      Comfortable owning a service from the first design document to the pager.
+  - type: key-numbers
+    numbers:
+      - value: 12M
+        label: events processed a day
+      - value: '-70%'
+        label: release rollbacks
+      - value: <15 min
+        label: median recovery time
+  - type: experience
+    title: Experience
+  - type: projects
+    title: Projects
+  - type: skills
+    title: Skills
+  - type: certifications
+    title: Certifications
+  - type: education
+    title: Education
+theme: ledger
+paper: Letter
+accent: '#9a3412'
+contact:
+  email: $private.email_linkedin

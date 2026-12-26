@@ -1,0 +1,44 @@
+{
+  "name": "local-resume-cms",
+  "version": "0.1.0",
+  "description": "Build tailored resumes from plain YAML in your browser, and track where you sent them. Local-only, Git-friendly.",
+  "private": true,
+  "type": "module",
+  "license": "BSL-1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "lume build -s",
+    "build": "lume build",
+    "import": "node scripts/import.ts",
+    "private": "node scripts/private.ts",
+    "check": "tsc",
+    "test": "node --test \"tests/*.test.ts\"",
+    "postinstall": "node scripts/fetch-cms-assets.ts"
+  },
+  "dependencies": {
+    "@lumeland/cms": "^1.1.0",
+    "@lumeland/core": "^1.1.1",
+    "@lumeland/lume": "^4.0.3",
+    "@lumeland/plugin-cms": "^1.0.1",
+    "@lumeland/plugin-jsx": "^1.0.0",
+    "@lumeland/plugin-pug": "^1.0.0",
+    "@lumeland/plugin-unocss": "^1.0.0",
+    "@lumeland/ssx": "^0.1.16",
+    "@phosphor-icons/core": "^2.1.1",
+    "@unocss/core": "^66.15.0",
+    "@unocss/preset-attributify": "^66.15.0",
+    "@unocss/preset-wind3": "^66.15.0",
+    "cropperjs": "^2.1.0",
+    "deno-std": "^1.6.0",
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

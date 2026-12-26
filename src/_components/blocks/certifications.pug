@@ -1,0 +1,33 @@
+---
+block:
+  label: Certifications
+  library:
+    name: certifications
+    label: Certifications
+    icon: certificate
+    filename: "{name}"
+    fields:
+      - "name: text!"
+      - "issuer: text"
+      - name: date
+        type: text
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - "url: url"
+  fields:
+    - name: title
+      type: text
+      value: Certifications
+---
+include /mixins.pug
++section(title)
+  ul(text="sm")
+    each item in items
+      li(flex="~ gap-4" justify="between")
+        span
+          if item.url
+            a(href=item.url font="medium")= item.name
+          else
+            span(font="medium")= item.name
+          if item.issuer
+            span(text="gray-600")= ` · ${item.issuer}`
+        span(text="gray-500" whitespace="nowrap")= filters.day(item.date)

@@ -1,0 +1,14 @@
+---
+block:
+  label: Free text
+  description: Any content in Markdown, for sections without their own block.
+  fields:
+    - name: title
+      type: text
+    - name: text
+      type: markdown
+      upload: false
+---
+include /mixins.pug
++section(title)
+  .prose(text="sm gray-700")!= filters.md(text || "")

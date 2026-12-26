@@ -1,0 +1,80 @@
+/* Two columns, with the short sections at the side */
+.sidebar {
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --entry-gap: 0.75rem;
+
+  font-family: "Segoe UI", Avenir, "Avenir Next", Roboto, "Liberation Sans", Arial, sans-serif;
+  font-size: 0.8125rem;
+
+  section {
+    margin-top: 1.125rem;
+  }
+  h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .headline {
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid #d1d5db;
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    p {
+      margin-top: 0.125rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 31%;
+  }
+  .columns > div {
+    padding-right: 1.5rem;
+  }
+  aside {
+    padding-left: 1.5rem;
+    border-left: 1px solid #d1d5db;
+  }
+
+  /* Everything in a single column: title, organization and dates */
+  .entry {
+    display: block;
+  }
+  .entry-org {
+    display: block;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+  .entry-separator {
+    display: none;
+  }
+  .entry-meta {
+    display: block;
+    text-align: left;
+    white-space: normal;
+  }
+  .entry-date + .entry-place::before {
+    content: "· ";
+  }
+
+  dl > div {
+    display: block;
+
+    & + div {
+      margin-top: 0.5rem;
+    }
+  }
+  .languages {
+    display: block;
+  }
+}

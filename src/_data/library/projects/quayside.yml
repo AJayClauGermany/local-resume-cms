@@ -1,0 +1,9 @@
+name: Quayside
+url: 'https://quayside.example.com'
+date: 2023-02
+description: 'Small job queue on top of PostgreSQL, with 900 stars on GitHub.'
+stack:
+  - Go
+  - PostgreSQL
+tags:
+  - backend

@@ -1,0 +1,107 @@
+/* The sheet of paper and the toolbar. Added to all themes automatically */
+:root {
+  --paper-width: 210mm;
+  --paper-height: 297mm;
+  --paper-margin: 14mm;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+:root[data-paper="Letter"] {
+  --paper-width: 8.5in;
+  --paper-height: 11in;
+}
+@page {
+  margin: 14mm;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 8px 16px;
+  font: 13px/1.5 system-ui, sans-serif;
+  color: #e5e7eb;
+  background: #1f2937;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 6px;
+    color: #111827;
+    background: #fff;
+    cursor: pointer;
+  }
+}
+.toolbar .toolbar-warning {
+  color: #fbbf24;
+}
+.toolbar-space {
+  flex: 1;
+}
+.toolbar-themes select {
+  font: inherit;
+  padding: 3px 4px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  color: inherit;
+  background: #1f2937;
+}
+#page-count {
+  color: #9ca3af;
+}
+#page-count.is-over {
+  color: #fbbf24;
+}
+
+/* Inside the preview of the CMS, or in the comparison */
+.is-embedded :is(.toolbar-home, .toolbar-edit, .toolbar-themes, .toolbar-compare) {
+  display: none;
+}
+
+.block-error {
+  margin: 8px 0;
+  padding: 8px 12px;
+  font: 13px/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+@media screen {
+  body {
+    background: #e5e7eb;
+  }
+  .sheet {
+    width: var(--paper-width);
+    min-height: var(--paper-height);
+    margin: 24px auto;
+    /* Set by paper.js to fit the sheet in small windows */
+    zoom: var(--zoom, 1);
+    padding: var(--paper-margin);
+    background: #fff;
+    box-shadow: 0 1px 8px rgb(0 0 0 / 0.15);
+  }
+}
+
+@media print {
+  .toolbar,
+  .block-error {
+    display: none;
+  }
+  :root {
+    print-color-adjust: exact;
+  }
+}

@@ -1,0 +1,29 @@
+---
+title: Import a resume
+layout: base.pug
+---
+- const button = "rounded px-3 py-1.5 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-default"
+
+main(max-w="2xl" mx="auto" p="6")
+  p(text="sm gray-500"): a(href="/" class="hover:underline") ← Dashboard
+  h1(text="2xl" font="semibold" mt="4")= title
+  p(mt="2" text="gray-600")= `Supported: ${importFormats}.`
+  p(mt="2" text="sm gray-600")
+    | It adds your experience, skills… to the library and creates a resume with them. Your current entries aren't changed. The email and the phone are stored in 
+    a(href="/admin/document/private/edit" text="blue-700" underline) private data
+    | , out of Git.
+
+  form#import(mt="6" flex="~ col gap-4" items="start")
+    input(type="file" name="file" required accept=".json,.yml,.yaml,.zip" aria-label="File to import" text="sm")
+    //- Shown by import.js. If it was printed here, Lume would reload the page after deleting them
+    label#examples(hidden text="sm")
+      input(type="checkbox" name="replace_examples" disabled)
+      |  Delete the example content (
+      span
+      |  files that you haven't edited)
+    div(flex="~ gap-3")
+      button#preview(type="submit" class=`${button} border border-solid border-gray-300 bg-white hover:bg-gray-100`) Preview
+      button#apply(type="button" disabled class=`${button} border border-solid border-gray-900 bg-gray-900 text-white hover:bg-gray-700`) Import
+
+  section#result(mt="6" text="sm" aria-live="polite")
+  script(type="module" src="/scripts/import.js")

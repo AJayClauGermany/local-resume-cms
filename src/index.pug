@@ -1,0 +1,91 @@
+---
+title: Dashboard
+type: dashboard
+layout: base.pug
+renderOrder: 2
+---
+include /status.pug
+mixin stat(value, label)
+  div(bg="white" border="~ gray-200" rounded="lg" p="4")
+    p(text="2xl" font="semibold" tabular-nums)= value
+    p(text="sm gray-500")= label
+
+mixin button(href, label)
+  a(href=href class="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700 whitespace-nowrap")= label
+
+- const cells = "px-4 py-2.5 text-left"
+- const table = "w-full text-sm bg-white"
+
+main(max-w="5xl" mx="auto" p="6")
+  header(flex="~ wrap gap-3" items="center" justify="between")
+    h1(text="2xl" font="semibold") Resume CMS
+    nav(flex="~ gap-4" text="sm gray-600")
+      a(href="/import/" class="hover:underline") Import
+      a(href="/admin/document/profile/edit" class="hover:underline") Profile
+      a(href="/admin/document/private/edit" class="hover:underline") Private data
+      a(href="/admin" class="hover:underline") Library and settings
+
+  section(grid="~ cols-2 gap-3" class="sm:grid-cols-4" mt="6")
+    +stat(summary.sent, "Applications sent")
+    +stat(summary.responses, "Responses")
+    +stat(summary.responseRate === undefined ? "–" : `${summary.responseRate}%`, "Response rate")
+    +stat(summary.interviews, "With interviews")
+
+  section(mt="8")
+    header(flex="~" items="center" justify="between" mb="3")
+      h2(text="lg" font="semibold") Applications
+      +button("/admin/collection/applications/create", "New application")
+    if applications.length
+      div(overflow="x-auto" border="~ gray-200" rounded="lg")
+        table(class=table)
+          thead(text="xs gray-500" border="b gray-200")
+            tr
+              each label in ["Company", "Status", "Applied", "Last activity", "Resume"]
+                th(class=cells font="medium")= label
+          tbody
+            each item in applications
+              tr(border="b gray-100" class="last:border-0")
+                td(class=cells)
+                  a(href=item.url class="font-medium hover:underline")= item.company
+                  p(text="gray-500")= item.role
+                td(class=cells)
+                  +status(item.tracking)
+                td(class=cells tabular-nums whitespace="nowrap")= filters.day(item.tracking.applied, lang) || "–"
+                td(class=cells tabular-nums whitespace="nowrap")= filters.day(item.tracking.lastActivity, lang) || "–"
+                td(class=cells)
+                  if item.sent
+                    a(href=`/sent/${item.sent}/` class="text-blue-700 hover:underline" title="The copy they received")= item.resume
+                  else
+                    = item.resume || "–"
+    else
+      p(text="sm gray-600") No applications yet.
+
+  section(mt="8")
+    header(flex="~" items="center" justify="between" mb="3")
+      h2(text="lg" font="semibold") Resumes
+      +button("/admin/collection/resumes/create", "New resume")
+    if resumes.length
+      div(overflow="x-auto" border="~ gray-200" rounded="lg")
+        table(class=table)
+          thead(text="xs gray-500" border="b gray-200")
+            tr
+              each label in ["Resume", "Focus", "Sent", "Responses", "Interviews", ""]
+                th(class=cells font="medium")= label
+          tbody
+            each item in resumes
+              tr(border="b gray-100" class="last:border-0")
+                td(class=cells): a(href=item.url class="font-medium hover:underline")= item.title
+                td(class=cells text="gray-500")= (item.focus || []).join(", ") || "everything"
+                td(class=cells tabular-nums)= item.summary.sent
+                td(class=cells tabular-nums)
+                  = item.summary.responses
+                  if item.summary.sent
+                    span(text="gray-500")= ` (${item.summary.responseRate}%)`
+                td(class=cells tabular-nums)= item.summary.interviews
+                td(class=cells whitespace="nowrap")
+                  a(href=`/admin/collection/resumes/${item.basename}.yml/edit` class="text-blue-700 hover:underline") Edit
+    else
+      p(text="sm gray-600")
+        | Create your first resume to start, or 
+        a(href="/import/" text="blue-700" underline) import one
+        | .

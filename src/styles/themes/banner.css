@@ -1,0 +1,58 @@
+/* Bold, with the name over the accent color */
+.banner {
+  --ink: #18181b;
+  --muted: #71717a;
+  --entry-gap: 0.75rem;
+
+  font-family: "Helvetica Neue", Helvetica, Inter, "Liberation Sans", Arial, sans-serif;
+
+  section {
+    margin-top: 1.125rem;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    color: var(--ink);
+
+    &::before {
+      content: "";
+      width: 0.25rem;
+      height: 1rem;
+      background: var(--accent);
+    }
+  }
+
+  .headline {
+    padding: 1.25rem 1.5rem;
+    border-radius: 0.25rem;
+    background: var(--accent);
+    /* Black or white, depending on how light is the accent */
+    color: #fff;
+    color: oklch(from var(--accent) calc((0.7 - l) * 1000) 0 0);
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin-top: 0.25rem;
+      font-size: 1.125rem;
+    }
+    address {
+      margin-top: 0.75rem;
+      color: inherit;
+    }
+  }
+
+  .entry-org {
+    color: var(--accent-text);
+  }
+  .entry-url {
+    color: var(--accent-text);
+  }
+}

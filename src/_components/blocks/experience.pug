@@ -1,0 +1,44 @@
+---
+block:
+  label: Experience
+  library:
+    name: experience
+    label: Experience
+    icon: briefcase
+    description: Every job you want to be able to include. Each resume picks what it needs.
+    filename: "{organization}-{role}"
+    fields:
+      - "role: text!"
+      - "organization: text!"
+      - "url: url"
+      - "location: text"
+      - name: start
+        type: text
+        description: Like 2021-03 (or just 2021)
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - name: end
+        type: text
+        description: Leave it empty if you still work here
+        attributes: { pattern: '\d{4}(-\d{2})?', placeholder: YYYY-MM }
+      - "summary: textarea"
+      - name: highlights
+        type: object-list
+        fields:
+          - name: text
+            type: textarea
+            description: Supports inline Markdown, like **bold**
+          - name: tags
+            type: list
+            description: Show it only in resumes focused on one of these tags
+  fields:
+    - name: title
+      type: text
+      value: Experience
+---
+include /mixins.pug
++section(title)
+  each item in items
+    +entry(item.role, item.organization, filters.range(item), item.url)
+      if item.location || item.summary
+        p(text="sm gray-600")= [item.location, item.summary].filter(Boolean).join(" — ")
+      +highlights(item.highlights)

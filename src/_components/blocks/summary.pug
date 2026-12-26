@@ -1,0 +1,14 @@
+---
+block:
+  label: Summary
+  description: A short introduction.
+  fields:
+    - name: title
+      type: text
+    - name: text
+      type: markdown
+      upload: false
+---
+include /mixins.pug
++section(title)
+  .prose(text="sm gray-700" leading="relaxed")!= filters.md(text || "")

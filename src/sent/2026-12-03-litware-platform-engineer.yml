@@ -1,0 +1,130 @@
+title: Backend Engineer
+company: Litware
+resume: backend-engineer
+sent_on: '2026-12-03'
+theme: ledger
+paper: Letter
+accent: '#9a3412'
+lang: en
+profile:
+  name: Jordan Rivera
+  headline: Software Engineer
+  email: $private.email
+  phone: $private.phone
+  location: 'Portland, OR'
+  links:
+    - url: 'https://jordanrivera.example.com'
+    - label: GitHub
+      url: 'https://github.com/example'
+blocks:
+  - type: headline
+    headline: Senior Backend Engineer
+  - type: summary
+    text: >-
+      Backend engineer focused on event-driven systems, data and reliability.
+      Comfortable owning a service from the first design document to the pager.
+  - type: key-numbers
+    numbers:
+      - value: 12M
+        label: events processed a day
+      - value: '-70%'
+        label: release rollbacks
+      - value: <15 min
+        label: median recovery time
+  - type: experience
+    title: Experience
+    items:
+      - id: northwind-senior-software-engineer
+        role: Senior Software Engineer
+        organization: Northwind Logistics
+        location: Remote
+        start: 2022-04
+        highlights:
+          - text: >-
+              Split the tracking monolith into event-driven services handling
+              **12M events a day**.
+            tags:
+              - backend
+          - text: >-
+              Introduced contract tests between services, reducing release
+              rollbacks by 70%.
+            tags:
+              - backend
+          - text: 'Mentored four engineers, two of them promoted within a year.'
+      - id: fabrikam-software-engineer
+        role: Software Engineer
+        organization: Fabrikam Health
+        location: 'Seattle, WA'
+        start: 2018-09
+        end: 2022-03
+        highlights:
+          - text: >-
+              Migrated 80 cron jobs to a queue with retries and alerts, ending
+              weekly manual fixes.
+            tags:
+              - backend
+          - text: >-
+              On-call lead for a team of 7; brought median recovery time under
+              15 minutes.
+      - id: contoso-junior-developer
+        role: Junior Developer
+        organization: Contoso Studio
+        location: 'Portland, OR'
+        start: 2016-06
+        end: 2018-08
+        highlights:
+          - text: >-
+              Delivered marketing sites and online stores for more than 20
+              clients.
+  - type: projects
+    title: Projects
+    items:
+      - id: quayside
+        name: Quayside
+        url: 'https://quayside.example.com'
+        date: 2023-02
+        description: 'Small job queue on top of PostgreSQL, with 900 stars on GitHub.'
+        stack:
+          - Go
+          - PostgreSQL
+        tags:
+          - backend
+  - type: skills
+    title: Skills
+    items:
+      - id: languages
+        name: Languages
+        skills:
+          - TypeScript
+          - Go
+          - SQL
+          - Python
+        order: 1
+      - id: backend
+        name: Backend
+        skills:
+          - PostgreSQL
+          - Kafka
+          - gRPC
+          - Kubernetes
+          - Terraform
+        tags:
+          - backend
+        order: 3
+  - type: certifications
+    title: Certifications
+    items:
+      - id: cloud-developer-associate
+        name: Cloud Developer Associate
+        issuer: Example Cloud
+        date: 2023-11
+        tags:
+          - backend
+  - type: education
+    title: Education
+    items:
+      - id: oregon-coast-university-bsc-computer-science
+        degree: BSc Computer Science
+        institution: Oregon Coast University
+        start: 2012
+        end: 2016

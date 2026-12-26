@@ -1,0 +1,50 @@
+/* Dense and simple: one column without decoration. It only uses the accent color in the links */
+.plain {
+  --ink: #111;
+  --muted: #444;
+  --entry-gap: 0.4375rem;
+
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+
+  section {
+    margin-top: 0.75rem;
+  }
+  h2 {
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--ink);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+
+  .headline {
+    h1 {
+      font-size: 1.5rem;
+    }
+    p {
+      font-size: 0.9375rem;
+    }
+    address {
+      margin-top: 0.125rem;
+    }
+  }
+
+  .entry-url {
+    color: var(--accent-text);
+  }
+
+  /* "Languages: TypeScript, Go" */
+  dl > div {
+    display: block;
+  }
+  dt,
+  dd {
+    display: inline;
+  }
+  dt::after {
+    content: ":";
+  }
+}

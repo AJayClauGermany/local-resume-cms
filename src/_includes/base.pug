@@ -1,0 +1,11 @@
+//- Layout of the pages of the app (not of the resumes)
+doctype html
+html(lang=lang)
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title= `${title} - Resume CMS`
+    link(rel="stylesheet" href="/styles/base.css")
+    link(rel="stylesheet" href="/styles/uno.css")
+  body(bg="gray-50" text="gray-900" min-h="screen")
+    != content

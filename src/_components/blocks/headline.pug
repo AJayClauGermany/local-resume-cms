@@ -1,0 +1,22 @@
+---
+block:
+  label: Headline
+  description: Your name and contact details, taken from the profile.
+  fields:
+    - name: headline
+      type: text
+      description: Replaces the headline of your profile in this resume.
+---
+header(mb="4")
+  h1(text="3xl gray-900" font="bold" tracking="tight" leading="tight")= profile.name
+  if headline || profile.headline
+    p(text="lg accent" mt="0.5")= headline || profile.headline
+  ul(flex="~ wrap" gap="x-4 y-0.5" mt="2" text="sm gray-600")
+    if profile.location
+      li= profile.location
+    if profile.email
+      li: a(href=`mailto:${profile.email}`)= profile.email
+    if profile.phone
+      li: a(href=`tel:${profile.phone.replace(/[^+\d]/g, "")}`)= profile.phone
+    each link in profile.links || []
+      li: a(href=link.url)= link.label || filters.shortUrl(link.url)

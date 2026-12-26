@@ -1,0 +1,21 @@
+{
+  "_data/library/certifications/cloud-developer-associate.yml": "4f0dbb7b406bc16f",
+  "_data/library/education/oregon-coast-university-bsc-computer-science.yml": "2c26f4464adcaa20",
+  "_data/library/experience/contoso-junior-developer.yml": "513ae74d210ff4f6",
+  "_data/library/experience/fabrikam-software-engineer.yml": "b91048a72882e3f0",
+  "_data/library/experience/northwind-senior-software-engineer.yml": "8c56a316d0352067",
+  "_data/library/projects/quayside.yml": "a73c4cacef586848",
+  "_data/library/projects/tidepool.yml": "5c83d0ae5ac7d9c7",
+  "_data/library/skills/backend.yml": "dc2ee01362e8d155",
+  "_data/library/skills/frontend.yml": "0947cdd1fa06d192",
+  "_data/library/skills/languages.yml": "e1dfc779fcf836c3",
+  "_data/library/talks/frontend-days-tables-for-everyone.yml": "91b0a35b3b4dcd4f",
+  "_data/profile.yml": "76d0fb60ca66e720",
+  "applications/adventure-works-frontend-engineer.yml": "48b17ab276432578",
+  "applications/litware-platform-engineer.yml": "834e8e0741d38c9f",
+  "applications/tailspin-toys-ui-engineer.yml": "114eee0d9996a49c",
+  "resumes/backend-engineer.yml": "6e92f71f746a50d6",
+  "resumes/frontend-engineer.yml": "c37b0499b7f459d8",
+  "sent/2026-12-01-adventure-works-frontend-engineer.yml": "717e7bc03067a531",
+  "sent/2026-12-03-litware-platform-engineer.yml": "78b0e4f5fdfe8d7d"
+}

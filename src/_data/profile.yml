@@ -1,0 +1,9 @@
+name: Jordan Rivera
+headline: Software Engineer
+email: $private.email
+phone: $private.phone
+location: 'Portland, OR'
+links:
+  - url: 'https://jordanrivera.example.com'
+  - label: GitHub
+    url: 'https://github.com/example'

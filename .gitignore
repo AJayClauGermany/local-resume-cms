@@ -2,12 +2,9 @@ node_modules/
 _site/
 _cache/
 
-# Private data: your phone, email… See "Private data" in the README
+# Your phone, email, applications… See "Private content" in the README
+src/private/
+# Its name in the first version
 src/_private/
-
-# To keep more folders out of Git, uncomment them or add yours. If their files were
-# already committed, run also `git rm -r --cached <folder>` (it keeps your files)
-# src/applications/
-# src/sent/
 
 .DS_Store

@@ -1,9 +1,9 @@
 /** Lume plugin with the applications: status, statistics and copies of what was sent */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname } from "node:path";
 import type Site from "@lumeland/core/site.ts";
 import { isoDate, localToday, summarize, track, type Tracking } from "./applications.ts";
-import { uniqueName } from "./names.ts";
+import { freeName, places } from "./content.ts";
 import { fillPrivate, findReferences, readPrivate, snapshotFile, writePrivate } from "./private.ts";
 import type { Data } from "./resolve.ts";
 import { toYaml } from "./yaml.ts";
@@ -15,9 +15,11 @@ export interface Options {
 
 export function tracker({ followUpDays = 10 }: Options = {}) {
   return (site: Site) => {
-    site.data("type", "application", "/applications");
-    site.data("layout", "application.pug", "/applications");
-    site.data("renderOrder", 1, "/applications");
+    for (const dir of places("applications")) {
+      site.data("type", "application", `/${dir}`);
+      site.data("layout", "application.pug", `/${dir}`);
+      site.data("renderOrder", 1, `/${dir}`);
+    }
 
     site.preprocess((pages) => {
       const privateValues = readPrivate(site.src());
@@ -74,8 +76,8 @@ function byType(site: Site, type: string): Data[] {
 }
 
 /**
- * Store the resume as it is right now in src/sent/, with all its data resolved.
- * Changing the library or the resume later won't affect this copy. It keeps the
+ * Store the resume as it is right now in the folder "sent", with all its data resolved.
+ * It's private if the application or the resume are. Changing the library or the resume later won't affect this copy. It keeps the
  * references to the private values, whose current content is stored out of Git.
  * Returns the name of the copy.
  */
@@ -89,9 +91,8 @@ export function freezeResume(site: Site, application: Data): string | undefined 
 
   const applied = application.timeline?.find((item: Data) => item.event === "applied");
   const sentOn = isoDate(applied?.date) ?? localToday();
-  const dir = site.src("sent");
   // Never overwrites: these files are the record of what other people received
-  const name = uniqueName(dir, `${sentOn}-${application.company}-${application.role}`);
+  const name = freeName(site.src(), "sent", `${sentOn}-${application.company}-${application.role}`);
 
   const { title, theme, paper, accent, text_size, lang, resolvedProfile: profile, resolved } = resume;
   const values = readPrivate(site.src());
@@ -105,9 +106,12 @@ export function freezeResume(site: Site, application: Data): string | undefined 
     );
   }
 
-  mkdirSync(dir, { recursive: true });
+  const [privateDir, publicDir] = places("sent");
+  const file = site.src(application.private || resume.isPrivate ? privateDir : publicDir, `${name}.yml`);
+
+  mkdirSync(dirname(file), { recursive: true });
   writeFileSync(
-    join(dir, `${name}.yml`),
+    file,
     toYaml({
       title,
       company: application.company,

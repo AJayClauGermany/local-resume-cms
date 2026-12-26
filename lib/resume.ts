@@ -11,6 +11,7 @@ import type { Page } from "@lumeland/core/file.ts";
 import type Site from "@lumeland/core/site.ts";
 import { reloadProcess } from "@lumeland/core/services/hmr.ts";
 import { fingerprint, loadBlocks, type BlockRegistry } from "./blocks.ts";
+import { places } from "./content.ts";
 import { escape } from "./format.ts";
 import {
   fillPrivate,
@@ -51,9 +52,8 @@ export function getThemes(site: Site): Map<string, string> {
 export function resumes(registry: BlockRegistry) {
   return (site: Site) => {
     // Set here and not in _data.yml files, to keep these folders only for content
-    site.data("type", "resume", "/resumes");
-    site.data("type", "sent", "/sent");
-    site.data("frozen", true, "/sent");
+    places("resumes").forEach((dir) => site.data("type", "resume", `/${dir}`));
+    places("sent").forEach((dir) => site.data("type", "sent", `/${dir}`).data("frozen", true, `/${dir}`));
 
     // Used by src/previews.page.ts
     site.data("themes", () => [...getThemes(site).keys()]);

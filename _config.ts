@@ -6,6 +6,7 @@ import unocss from "@lumeland/plugin-unocss";
 
 import { loadBlocks } from "./lib/blocks.ts";
 import { createResumeCms } from "./lib/cms.ts";
+import { content } from "./lib/content.ts";
 import { formatters } from "./lib/format.ts";
 import { importer } from "./lib/importer.ts";
 import { localOnly } from "./lib/local_only.ts";
@@ -39,6 +40,7 @@ site.add("scripts");
 const registry = await loadBlocks(site.src("_components"));
 
 site.use(formatters());
+site.use(content());
 site.use(resumes(registry));
 site.use(tracker({ followUpDays: 10 }));
 site.use(cmsPlugin({ cms: createResumeCms(site, registry) }));

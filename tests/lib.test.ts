@@ -115,10 +115,10 @@ test("commits only the content, without private values", () => {
 
   // It works with ignored folders, but not with private values
   mkdirSync(join(cwd, "src/sent"));
-  mkdirSync(join(cwd, "src/_private"));
-  writeFileSync(join(cwd, ".gitignore"), "src/_private/\nsrc/sent/\n");
+  mkdirSync(join(cwd, "src/private"));
+  writeFileSync(join(cwd, ".gitignore"), "src/private/\nsrc/sent/\n");
   writeFileSync(join(cwd, "src/sent/copy.yml"), "title: Copy\n");
-  writeFileSync(join(cwd, "src/_private/data.yml"), "values:\n  phone: +1 555 0100\n");
+  writeFileSync(join(cwd, "src/private/data.yml"), "values:\n  phone: +1 555 0100\n");
   writeFileSync(join(cwd, "src/resumes/two.yml"), "phone: (+1) 555-0100\n");
   const refused = commitContent(cwd);
   assert.match(refused, /two\.yml: write \$private\.phone/);

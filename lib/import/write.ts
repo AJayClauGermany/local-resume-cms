@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { parse } from "deno-std/yaml/parse.js";
 import type { BlockRegistry } from "../blocks.ts";
+import { places } from "../content.ts";
 import { fillPattern, slug, uniqueName } from "../names.ts";
 import { fillPrivate, readPrivate, reference, writePrivate, type PrivateValues } from "../private.ts";
 import type { Data } from "../resolve.ts";
@@ -42,7 +43,10 @@ export function writeImport(
   const read = (path: string): Data =>
     has(path) ? ((parse(readFileSync(join(src, path), "utf8")) as Data) ?? {}) : {};
   const free = (dir: string, text: string) =>
-    uniqueName((name) => has(`${dir}/${name}.yml`) || output.has(`${dir}/${name}.yml`), text);
+    uniqueName(
+      (name) => places(dir).some((dir) => has(`${dir}/${name}.yml`)) || output.has(`${dir}/${name}.yml`),
+      text,
+    );
 
   // The library
   const ids = new Map<string, { visible: string[]; all: number }>();

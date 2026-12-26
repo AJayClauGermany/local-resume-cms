@@ -23,7 +23,7 @@ npm run import -- --remove-examples
 ```
 
 > [!IMPORTANT]
-> Your email and phone are kept [out of Git](#private-data), but your resumes and applications aren't. If you push them to a public repository, everybody can read them, including salaries, notes and contacts.
+> Your email, phone and applications are kept [out of Git](#private-content), but your profile, library and resumes aren't, unless you mark a resume as private. If you push them to a public repository, everybody can read them. Without a [backup](#backup), the private content is only in your computer.
 
 ## How it works
 
@@ -32,7 +32,7 @@ npm run import -- --remove-examples
 3. **Save as PDF** from the resume page. The toolbar tells you how full the page is.
 4. **Applications**: add an event to the timeline every time something happens (*I applied*, *They replied*, *Interview*…). The status, the follow-up reminders and the response rate of each resume are calculated from it.
 
-When you add *I applied*, a copy of the resume with all its data is stored in `src/sent/`. Later changes to your library don't affect it, so before an interview you can see exactly what they received. (The text is frozen, not the design: keep the PDF if you plan to change the theme.)
+When you add *I applied*, a copy of the resume with all its data is stored. Later changes to your library don't affect it, so before an interview you can see exactly what they received. (The text is frozen, not the design: keep the PDF if you plan to change the theme.)
 
 | Your content             |                                          |
 | ------------------------ | ---------------------------------------- |
@@ -41,7 +41,7 @@ When you add *I applied*, a copy of the resume with all its data is stored in `s
 | `src/resumes/`           | One file per version of your resume      |
 | `src/applications/`      | One file per application                 |
 | `src/sent/`              | Copies of what you sent                  |
-| `src/_private/`          | Private values, ignored by Git           |
+| `src/private/`           | [Private content](#private-content): applications, resumes, phone… Ignored by Git |
 
 To save it in Git, use the *commit* action in the user menu of the CMS (only commits these folders, never pushes) or Git as usual.
 
@@ -68,19 +68,37 @@ npm run import -- ~/Downloads/resume.json --dry-run
 
 PDF and Word files don't have structured data. An AI agent can convert them: see [below](#ai-agents). To support another format, add an adapter in [lib/import/formats.ts](lib/import/formats.ts).
 
-## Private data
+## Private content
 
-`src/_private/` is ignored by Git. Store there any value that shouldn't be public, in *Private data* in the CMS or by hand:
+Git ignores everything in `src/private/`, so you decide what can be public by choosing where it's stored:
+
+| In `src/private/` | |
+| ----------------- | ------------------------------------------------------------------ |
+| `data.yml`        | Your phone, emails and any other private value                     |
+| `applications/`   | New applications are private by default                            |
+| `sent/`           | Copies of sent resumes, if the application or the resume is private |
+| `resumes/`        | The resumes that you mark as private                               |
+| `sent-values/`    | The private values at the time of sending each resume              |
+
+Applications and resumes have a *Private* checkbox in the CMS that moves the file. You can also move it by hand, for example from `src/applications/` to `src/private/applications/`: everything else works the same.
+
+- If a file was already committed, moving it doesn't delete it from the Git history.
+- The profile and the library are always public, except the private values that they use.
+- The PDFs and the built site (`_site/`) include the private content. Don't publish that folder.
+
+### Private values
+
+Store them in *Private data* in the CMS, or by hand:
 
 ```yaml
-# src/_private/data.yml
+# src/private/data.yml
 values:
   email: me@example.com
   email_linkedin: me+linkedin@example.com
   phone: +1 555 0100
 ```
 
-And use it by name in any other text: `$private.email`.
+And use them by name in any other text: `$private.email`.
 
 ```yaml
 # src/_data/profile.yml
@@ -94,17 +112,22 @@ contact:
   email: $private.email_linkedin
 ```
 
-- Copies of sent resumes keep the names too. The values at that time are stored in `src/_private/sent/`.
 - If a value is missing, for example in other computer, it's left out and the toolbar tells you.
-- The *commit* action refuses to save files with a private value pasted in them. If you use Git directly, `npm run private` does the same check. It looks at the current files, not at the history.
-- Git doesn't back up this folder: copy it yourself.
-- The PDFs and the built site (`_site/`) include the real values. Don't publish that folder.
+- The *commit* action refuses to save public files with a private value pasted in them. If you use Git directly, `npm run private` does the same check. It looks at the current files, not at the history.
 
-To keep whole folders out of Git, like `src/applications/`, add them to [.gitignore](.gitignore) (there are examples).
+### Backup
+
+As Git ignores the folder, by default there's no history or copy of it. This command gives it its own repository, separated from the one of the project:
+
+```bash
+npm run private -- init
+```
+
+The *commit* action saves in both. To have a copy in other place, create an empty **private** repository and follow the steps that the command prints.
 
 ## AI agents
 
-As everything is text, an agent like Claude Code can tailor resumes, convert a PDF or create blocks. [AGENTS.md](AGENTS.md) explains the project to them, and asks them to use the private values by name, without reading them. That's an instruction, not a barrier: to enforce it, deny access to `src/_private/` and `_site/` in the settings of your agent.
+As everything is text, an agent like Claude Code can tailor resumes, convert a PDF or create blocks. [AGENTS.md](AGENTS.md) explains the project to them, and asks them to use the private values by name, without reading them. That's an instruction, not a barrier: to enforce it, deny access to `src/private/` and `_site/` in the settings of your agent.
 
 ## Custom blocks
 

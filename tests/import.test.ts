@@ -80,7 +80,7 @@ test("imports JSON Resume, with the contact details out of Git", () => {
   assert.equal(profile.email, "$private.email");
   assert.equal(profile.location, "Leeds, GB");
   assert.deepEqual(profile.links, [{ url: "https://ada.example.com" }, { label: "GitHub", url: "https://github.com/ada" }]);
-  assert.deepEqual(read("_private/data.yml").values, { email: "ada@example.com", phone: "+44 20 7946 0000" });
+  assert.deepEqual(read("private/data.yml").values, { email: "ada@example.com", phone: "+44 20 7946 0000" });
   assert.deepEqual(read("_data/library/experience/initech-analyst.yml"), {
     role: "Analyst",
     organization: "Initech",

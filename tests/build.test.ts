@@ -1,7 +1,7 @@
 /** Builds the site with the example content */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -28,16 +28,19 @@ const FRONTEND = [
   ...["BSc Computer Science", "Oregon Coast University", "2012 – 2016"],
 ];
 
-test("builds the example site", () => {
-  const output = execFileSync(
+function build(cwd: string, output: string): string {
+  return execFileSync(
     process.execPath,
-    [join(root, "node_modules/.bin/lume"), "build", "--dest", dest.slice(root.length)],
-    { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    [join(root, "node_modules/.bin/lume"), "build", "--dest", output],
+    { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
+}
+
+test("builds the example site", () => {
+  const output = build(root, dest.slice(root.length));
   const read = (path: string) => readFileSync(join(dest, path), "utf8");
 
   assert.doesNotMatch(output, /\[blocks\]|ERROR/);
-  assert.ok(!existsSync(join(dest, "_private")));
 
   // Tailored by focus
   const frontend = read("resumes/frontend-engineer/index.html");
@@ -71,4 +74,34 @@ test("builds the example site", () => {
   }
   assert.ok(existsSync(join(dest, "sent/2026-12-01-adventure-works-frontend-engineer/index.html")));
   assert.match(read("index.html"), /Adventure Works/);
+});
+
+test("builds the private content like the public one, and nothing else of that folder", () => {
+  const project = join(dest, "project");
+  const output = join(project, "_site");
+  const src = join(project, "src");
+  const secret = join(src, "private");
+  for (const path of ["_config.ts", "uno.config.ts", "tsconfig.json", "package.json", "lib", "src"]) {
+    cpSync(join(root, path), join(project, path), {
+      recursive: true,
+      filter: (path) => path !== join(root, "src/private"),
+    });
+  }
+
+  mkdirSync(join(secret, "resumes"), { recursive: true });
+  mkdirSync(join(secret, "sent-values"));
+  mkdirSync(join(secret, ".git"));
+  renameSync(join(src, "applications"), join(secret, "applications"));
+  renameSync(join(src, "sent"), join(secret, "sent"));
+  renameSync(join(src, "resumes/frontend-engineer.yml"), join(secret, "resumes/frontend-engineer.yml"));
+  for (const file of ["data.yml", "sent-values/copy.yml", "README.md", ".git/x.md"]) {
+    writeFileSync(join(secret, file), "values:\n  email: secret@example.com\n");
+  }
+
+  assert.doesNotMatch(build(project, "_site"), /\[blocks\]|ERROR/);
+  assert.ok(!existsSync(join(output, "private")));
+  assert.deepEqual(readdirSync(join(output, "resumes")).sort(), ["backend-engineer", "frontend-engineer"]);
+  assert.ok(existsSync(join(output, "resumes/frontend-engineer/themes/plain/index.html")));
+  assert.ok(existsSync(join(output, "sent/2026-12-01-adventure-works-frontend-engineer/index.html")));
+  assert.match(readFileSync(join(output, "index.html"), "utf8"), /applications\/adventure-works-frontend-engineer/);
 });

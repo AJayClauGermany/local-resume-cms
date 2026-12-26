@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import type Site from "@lumeland/core/site.ts";
+import { findContent } from "../lib/content.ts";
 import { fillPrivate, findLeaks, findReferences, privateName, readPrivate, writePrivate } from "../lib/private.ts";
 import { freezeResume } from "../lib/tracker.ts";
 
@@ -37,7 +38,7 @@ test("reads values as text and tolerates a missing file", () => {
 test("finds private values pasted in other files", () => {
   writeFileSync(join(root, "a.yml"), "Call 001 555-0100 or write to ME@example.com");
   writeFileSync(join(root, "b.yml"), "id: 90015550100");
-  assert.deepEqual(findLeaks(root, ["a.yml", "b.yml", "deleted.yml"]), [
+  assert.deepEqual(findLeaks(root, ["a.yml", "b.yml", "deleted.yml", "src"]), [
     { file: "a.yml", name: "phone" },
     { file: "a.yml", name: "email" },
   ]);
@@ -51,12 +52,18 @@ test("the copy of a sent resume doesn't have the private values", () => {
     resolvedProfile: { name: "Me", email: "$private.email" },
     resolved: [{ type: "headline" }],
   };
-  const site = { pages: [{ data: resume }], src: (path = "") => join(src, path) } as unknown as Site;
+  const site = { pages: [{ data: resume }], src: (...path: string[]) => join(src, ...path) } as unknown as Site;
   const timeline = [{ event: "applied", date: "2026-01-02" }];
   const name = freezeResume(site, { company: "Acme", role: "Dev", resume: "one", timeline });
 
   assert.equal(name, "2026-01-02-acme-dev");
+  // Private if the application or the resume are, and the name is unique among both places
+  const other = freezeResume(site, { company: "Acme", role: "Dev", resume: "one", timeline, private: true });
+  assert.equal(findContent(src, "sent", other!), "private/sent/2026-01-02-acme-dev-2.yml");
+  Object.assign(resume, { isPrivate: true });
+  const third = freezeResume(site, { company: "Acme", role: "Dev", resume: "one", timeline, private: false });
+  assert.equal(findContent(src, "sent", third!), "private/sent/2026-01-02-acme-dev-3.yml");
   assert.match(readFileSync(join(src, `sent/${name}.yml`), "utf8"), /email: \$private\.email/);
   // The current values are stored apart, only the used ones
-  assert.deepEqual(readPrivate(src, `_private/sent/${name}.yml`), { email: "me@example.com" });
+  assert.deepEqual(readPrivate(src, `private/sent-values/${name}.yml`), { email: "me@example.com" });
 });
